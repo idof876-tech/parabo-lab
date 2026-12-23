@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>פרבו-לאב | מעבדת אלגברה לכיתה ט' 5 יח"ל</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="פרבו-לאב" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #7c3aed;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior-y: none;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    header span.subtitle { font-size: 0.85rem; opacity: 0.9; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255,255,255,0.15);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .panel { max-height: none; }
+      .canvas-card { min-height: 380px; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      overflow-y: auto;
+      max-height: calc(100vh - 105px);
+    }
+    .canvas-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 480px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      display: block;
+      cursor: grab;
+      background: #ffffff;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    canvas:active { cursor: grabbing; }
+    .canvas-tools {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 5;
+    }
+    .tool-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.94);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      touch-action: manipulation;
+    }
+    .tool-btn:hover { background: #eff6ff; color: var(--primary); }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: #1e293b;
+    }
+    .formula-box {
+      direction: ltr;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+    }
+    .slider-group {
+      margin-bottom: 12px;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    .slider-val {
+      direction: ltr;
+      background: #e0e7ff;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pill-btn {
+      flex: 1;
+      min-width: 90px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    label.toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+    }
+    .info-card strong { display: block; color: var(--muted); font-size: 0.76rem; margin-bottom: 3px; }
+    .info-card span { direction: ltr; display: inline-block; font-weight: 700; color: var(--text); }
+    .eq-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .eq-input {
+      flex: 1;
+      direction: ltr;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: ui-monospace, monospace;
+    }
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.15s;
+    }
+    .primary-btn:hover { background: var(--primary-hover); }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      direction: ltr;
+      margin-bottom: 12px;
+    }
+    .calc-btn {
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+      touch-action: manipulation;
+    }
+    .calc-btn:hover { background: #e2e8f0; }
+    .calc-btn.var { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .calc-btn.op { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .calc-btn.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .eq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .eq-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    .eq-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .eq-text { direction: ltr; font-family: ui-monospace, monospace; font-weight: 700; flex: 1; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; }
+    .solution-box {
+      margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .solution-box.open { display: block; animation: fadeIn 0.25s ease; }
+    .math-ltr { direction: ltr; display: inline-block; font-family: ui-monospace, monospace; font-weight: 700; background: #ffffff; padding: 1px 5px; border-radius: 4px; border: 1px solid #dcfce7; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .hidden { display: none !important; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>פרבו-לאב (ParaboLab)</h1>
+      <span class="subtitle">כלי אינטראקטיבי לחקר פונקציות – כיתה ט' 5 יחידות</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="explore">חקר פרבולה</button>
+      <button class="tab-btn" data-tab="free">חופשי</button>
+      <button class="tab-btn" data-tab="intersect">חיתוך וישר</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <!-- Tab 1: Explore -->
+      <div id="tab-explore">
+        <h2 class="section-title">חקר פונקציה ריבועית</h2>
+        <div class="btn-row">
+          <button class="pill-btn active" data-form="standard">קנונית</button>
+          <button class="pill-btn" data-form="vertex">קודקודית</button>
+          <button class="pill-btn" data-form="factored">מכפלה</button>
+        </div>
+        <div class="formula-box" id="explore-formula">y = x² - 2x - 3</div>
+
+        <div class="slider-group">
+          <div class="slider-label"><span>פרמטר a</span><span class="slider-val" id="val-a">1</span></div>
+          <input type="range" id="slider-a" min="-15" max="15" step="0.5" value="1" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>פרמטר b</span><span class="slider-val" id="val-b">-2</span></div>
+          <input type="range" id="slider-b" min="-15" max="15" step="0.5" value="-2" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>פרמטר c</span><span class="slider-val" id="val-c">-3</span></div>
+          <input type="range" id="slider-c" min="-15" max="15" step="0.5" value="-3" />
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-item"><input type="checkbox" id="chk-points" checked /> הצג נקודות מפתח וציר סימטריה</label>
+          <label class="toggle-item"><input type="checkbox" id="chk-posneg" /> צבע חיוביות (ירוק) ושליליות (אדום)</label>
+          <label class="toggle-item"><input type="checkbox" id="chk-incdec" /> צבע עלייה (כחול) וירידה (כתום)</label>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card"><strong>קודקוד</strong><span id="info-vertex">(1, -4)</span></div>
+          <div class="info-card"><strong>ציר סימטריה</strong><span id="info-axis">x = 1</span></div>
+          <div class="info-card"><strong>חיתוך עם ציר y</strong><span id="info-yint">(0, -3)</span></div>
+          <div class="info-card"><strong>חיתוך עם ציר x</strong><span id="info-xint">(-1, 0), (3, 0)</span></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Free -->
+      <div id="tab-free" class="hidden">
+        <h2 class="section-title">שרטוט חופשי + מחשבון</h2>
+        <div class="eq-input-row">
+          <input type="text" id="free-input" class="eq-input" placeholder="לדוגמה: y = x^2 - 4" value="y = x^2 - 4" />
+          <button class="primary-btn" id="btn-add-eq">הוסף</button>
+        </div>
+
+        <div class="calc-grid" id="calc-pad">
+          <button class="calc-btn" data-ins="7">7</button>
+          <button class="calc-btn" data-ins="8">8</button>
+          <button class="calc-btn" data-ins="9">9</button>
+          <button class="calc-btn op" data-ins="/">÷</button>
+          <button class="calc-btn danger" data-act="back">⌫</button>
+
+          <button class="calc-btn" data-ins="4">4</button>
+          <button class="calc-btn" data-ins="5">5</button>
+          <button class="calc-btn" data-ins="6">6</button>
+          <button class="calc-btn op" data-ins="*">×</button>
+          <button class="calc-btn danger" data-act="clear">C</button>
+
+          <button class="calc-btn" data-ins="1">1</button>
+          <button class="calc-btn" data-ins="2">2</button>
+          <button class="calc-btn" data-ins="3">3</button>
+          <button class="calc-btn op" data-ins="-">−</button>
+          <button class="calc-btn var" data-ins="^">^</button>
+
+          <button class="calc-btn" data-ins="0">0</button>
+          <button class="calc-btn" data-ins=".">.</button>
+          <button class="calc-btn op" data-ins="=">=</button>
+          <button class="calc-btn op" data-ins="+">+</button>
+          <button class="calc-btn var" data-ins="^2">x²</button>
+
+          <button class="calc-btn var" data-ins="x">x</button>
+          <button class="calc-btn var" data-ins="y">y</button>
+          <button class="calc-btn op" data-ins="(">(</button>
+          <button class="calc-btn op" data-ins=")">)</button>
+          <button class="calc-btn var" data-ins="sqrt(">√(</button>
+        </div>
+
+        <div class="eq-list" id="eq-list"></div>
+        <p class="hint">טיפ: אפשר להקליד גם <code>y = 2x + 1</code>, <code>y = sqrt(x)</code> או <code>x^2 - 5</code>.</p>
+      </div>
+
+      <!-- Tab 3: Intersect -->
+      <div id="tab-intersect" class="hidden">
+        <h2 class="section-title">חיתוך פרבולה וישר</h2>
+        <div class="formula-box" id="int-summary">
+          y = ax² + bx + c<br/>y = mx + n
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>שיפוע הישר (m)</span><span class="slider-val" id="val-m">1</span></div>
+          <input type="range" id="slider-m" min="-10" max="10" step="0.5" value="1" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>חיתוך הישר עם ציר y (n)</span><span class="slider-val" id="val-n">1</span></div>
+          <input type="range" id="slider-n" min="-15" max="15" step="0.5" value="1" />
+        </div>
+        <p class="hint">הפרבולה נלקחת מהפרמטרים שבטאב "חקר פרבולה" (ניתן לשנות אותם שם).</p>
+
+        <button class="primary-btn" id="btn-show-sol" style="width:100%; margin-top:8px;">הראה דרך פתרון</button>
+        <div class="solution-box" id="solution-box"></div>
+      </div>
+    </section>
+
+    <section class="canvas-card">
+      <div class="canvas-tools">
+        <button class="tool-btn" id="zoom-in" title="התקרב">+</button>
+        <button class="tool-btn" id="zoom-out" title="התרחק">−</button>
+        <button class="tool-btn" id="reset-view" title="איפוס תצוגה">⟲</button>
+      </div>
+      <canvas id="graph"></canvas>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("graph");
+    const ctx = canvas.getContext("2d");
+
+    let state = {
+      tab: "explore",
+      form: "standard",
+      a: 1, b: -2, c: -3,
+      m: 1, n: 1,
+      showPoints: true,
+      showPosNeg: false,
+      showIncDec: false,
+      freeEqs: [
+        { expr: "y = x^2 - 4", color: "#2563eb", visible: true },
+        { expr: "y = 2*x + 1", color: "#dc2626", visible: true }
+      ],
+      scale: 28,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastX: 0, lastY: 0
+    };
+
+    const palette = ["#2563eb", "#dc2626", "#16a34a", "#7c3aed", "#d97706", "#0891b2"];
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * devicePixelRatio;
+      canvas.height = rect.height * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      draw();
+    }
+    window.addEventListener("resize", resize);
+
+    function toScreen(x, y) {
+      const w = canvas.width / devicePixelRatio;
+      const h = canvas.height / devicePixelRatio;
+      return [w / 2 + state.offsetX + x * state.scale, h / 2 + state.offsetY - y * state.scale];
+    }
+
+    function toMath(sx, sy) {
+      const w = canvas.width / devicePixelRatio;
+      const h = canvas.height / devicePixelRatio;
+      return [(sx - w / 2 - state.offsetX) / state.scale, -(sy - h / 2 - state.offsetY) / state.scale];
+    }
+
+    function fmt(num) {
+      if (Math.abs(num) < 1e-9) return "0";
+      return Number(num.toFixed(2)).toString();
+    }
+
+    function drawGrid() {
+      const w = canvas.width / devicePixelRatio;
+      const h = canvas.height / devicePixelRatio;
+      ctx.clearRect(0, 0, w, h);
+
+      const [minX, maxY] = toMath(0, 0);
+      const [maxX, minY] = toMath(w, h);
+      const step = state.scale < 18 ? 2 : 1;
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.beginPath();
+      for (let x = Math.floor(minX / step) * step; x <= maxX; x += step) {
+        const [sx] = toScreen(x, 0);
+        ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+      }
+      for (let y = Math.floor(minY / step) * step; y <= maxY; y += step) {
+        const [, sy] = toScreen(0, y);
+        ctx.moveTo(0, sy); ctx.lineTo(w, sy);
+      }
+      ctx.stroke();
+
+      // Axes
+      const [ox, oy] = toScreen(0, 0);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(0, oy); ctx.lineTo(w, oy);
+      ctx.moveTo(ox, 0); ctx.lineTo(ox, h);
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px system-ui, sans-serif";
+      for (let x = Math.floor(minX / step) * step; x <= maxX; x += step) {
+        if (x === 0) continue;
+        const [sx] = toScreen(x, 0);
+        ctx.fillText(String(x), sx - 4, Math.min(Math.max(oy + 14, 14), h - 6));
+      }
+      for (let y = Math.floor(minY / step) * step; y <= maxY; y += step) {
+        if (y === 0) continue;
+        const [, sy] = toScreen(0, y);
+        ctx.fillText(String(y), Math.min(Math.max(ox + 6, 4), w - 24), sy + 4);
+      }
+    }
+
+    function compileExpr(raw) {
+      let s = raw.trim().toLowerCase();
+      if (s.includes("=")) {
+        const parts = s.split("=");
+        if (parts[0].trim() === "y") s = parts[1];
+        else if (parts[1].trim() === "y") s = parts[0];
+        else s = `(${parts[0]}) - (${parts[1]})`;
+      }
+      s = s.replace(/\^/g, "**")
+           .replace(/sqrt\(/g, "Math.sqrt(")
+           .replace(/abs\(/g, "Math.abs(")
+           .replace(/sin\(/g, "Math.sin(")
+           .replace(/cos\(/g, "Math.cos(")
+           .replace(/(\d)(x)/g, "$1*$2")
+           .replace(/\)(x|\d|\()/g, ")*$1");
+      try {
+        const fn = new Function("x", `return ${s};`);
+        fn(0);
+        return fn;
+      } catch {
+        return null;
+      }
+    }
+
+    function drawPoint(x, y, label, color = "#1e3a8a") {
+      const [sx, sy] = toScreen(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      if (label) {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.fillText(label, sx + 8, sy - 8);
+      }
+    }
+
+    function drawParabola() {
+      const { a, b, c } = state;
+      const w = canvas.width / devicePixelRatio;
+      const xv = a !== 0 ? -b / (2 * a) : null;
+
+      if (state.showPoints && a !== 0) {
+        const [sx] = toScreen(xv, 0);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "#7c3aed";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, canvas.height / devicePixelRatio);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.lineWidth = 3;
+      let prevX = null, prevY = null;
+      for (let sx = 0; sx <= w; sx += 2) {
+        const [x] = toMath(sx, 0);
+        const y = a * x * x + b * x + c;
+        const [, sy] = toScreen(x, y);
+
+        let color = "#2563eb";
+        if (state.showPosNeg) {
+          color = y >= 0 ? "#16a34a" : "#dc2626";
+        } else if (state.showIncDec && a !== 0) {
+          const slope = 2 * a * x + b;
+          color = slope >= 0 ? "#2563eb" : "#d97706";
+        }
+
+        if (prevX !== null) {
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        }
+        prevX = sx;
+        prevY = sy;
+      }
+
+      if (state.showPoints) {
+        drawPoint(0, c, `(0, ${fmt(c)})`, "#0891b2");
+        if (a !== 0) {
+          const yv = a * xv * xv + b * xv + c;
+          drawPoint(xv, yv, `קודקוד (${fmt(xv)}, ${fmt(yv)})`, "#7c3aed");
+          const d = b * b - 4 * a * c;
+          if (d >= 0) {
+            const x1 = (-b - Math.sqrt(d)) / (2 * a);
+            const x2 = (-b + Math.sqrt(d)) / (2 * a);
+            drawPoint(x1, 0, `(${fmt(x1)}, 0)`, "#16a34a");
+            if (d > 1e-9) drawPoint(x2, 0, `(${fmt(x2)}, 0)`, "#16a34a");
+          }
+        }
+      }
+    }
+
+    function drawFree() {
+      const w = canvas.width / devicePixelRatio;
+      const h = canvas.height / devicePixelRatio;
+      state.freeEqs.forEach(item => {
+        if (!item.visible) return;
+        const fn = compileExpr(item.expr);
+        if (!fn) return;
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        let started = false;
+        for (let sx = 0; sx <= w; sx += 2) {
+          const [x] = toMath(sx, 0);
+          let y;
+          try { y = fn(x); } catch { y = NaN; }
+          if (!Number.isFinite(y) || Math.abs(y) > 1e5) { started = false; continue; }
+          const [, sy] = toScreen(x, y);
+          if (sy < -50 || sy > h + 50) { started = false; continue; }
+          if (!started) { ctx.moveTo(sx, sy); started = true; }
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function drawIntersect() {
+      drawParabola();
+      const { a, b, c, m, n } = state;
+      const w = canvas.width / devicePixelRatio;
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      const [xL] = toMath(0, 0);
+      const [xR] = toMath(w, 0);
+      const [sxL, syL] = toScreen(xL, m * xL + n);
+      const [sxR, syR] = toScreen(xR, m * xR + n);
+      ctx.moveTo(sxL, syL); ctx.lineTo(sxR, syR);
+      ctx.stroke();
+
+      const B = b - m;
+      const C = c - n;
+      if (a !== 0) {
+        const D = B * B - 4 * a * C;
+        if (D >= 0) {
+          const x1 = (-B - Math.sqrt(D)) / (2 * a);
+          const x2 = (-B + Math.sqrt(D)) / (2 * a);
+          drawPoint(x1, m * x1 + n, `(${fmt(x1)}, ${fmt(m * x1 + n)})`, "#dc2626");
+          if (D > 1e-9) drawPoint(x2, m * x2 + n, `(${fmt(x2)}, ${fmt(m * x2 + n)})`, "#dc2626");
+        }
+      } else if (B !== 0) {
+        const x = -C / B;
+        drawPoint(x, m * x + n, `(${fmt(x)}, ${fmt(m * x + n)})`, "#dc2626");
+      }
+    }
+
+    function draw() {
+      drawGrid();
+      if (state.tab === "explore") drawParabola();
+      else if (state.tab === "free") drawFree();
+      else drawIntersect();
+    }
+
+    function updateExploreUI() {
+      const { a, b, c, form } = state;
+      document.getElementById("val-a").textContent = fmt(a);
+      document.getElementById("val-b").textContent = fmt(b);
+      document.getElementById("val-c").textContent = fmt(c);
+
+      let fText = `y = ${fmt(a)}x² ${b >= 0 ? "+" : "-"} ${fmt(Math.abs(b))}x ${c >= 0 ? "+" : "-"} ${fmt(Math.abs(c))}`;
+      if (a !== 0) {
+        const p = -b / (2 * a);
+        const k = a * p * p + b * p + c;
+        const d = b * b - 4 * a * c;
+        if (form === "vertex") {
+          fText = `y = ${fmt(a)}(x ${p >= 0 ? "-" : "+"} ${fmt(Math.abs(p))})² ${k >= 0 ? "+" : "-"} ${fmt(Math.abs(k))}`;
+        } else if (form === "factored") {
+          if (d >= 0) {
+            const x1 = (-b - Math.sqrt(d)) / (2 * a);
+            const x2 = (-b + Math.sqrt(d)) / (2 * a);
+            fText = `y = ${fmt(a)}(x ${x1 >= 0 ? "-" : "+"} ${fmt(Math.abs(x1))})(x ${x2 >= 0 ? "-" : "+"} ${fmt(Math.abs(x2))})`;
+          } else {
+            fText = "אין פירוק למכפלה ממשית (Δ < 0)";
+          }
+        }
+        document.getElementById("info-vertex").textContent = `(${fmt(p)}, ${fmt(k)})`;
+        document.getElementById("info-axis").textContent = `x = ${fmt(p)}`;
+        document.getElementById("info-yint").textContent = `(0, ${fmt(c)})`;
+        if (d > 1e-9) {
+          const x1 = (-b - Math.sqrt(d)) / (2 * a);
+          const x2 = (-b + Math.sqrt(d)) / (2 * a);
+          document.getElementById("info-xint").textContent = `(${fmt(x1)}, 0), (${fmt(x2)}, 0)`;
+        } else if (Math.abs(d) <= 1e-9) {
+          document.getElementById("info-xint").textContent = `(${fmt(p)}, 0)`;
+        } else {
+          document.getElementById("info-xint").textContent = "אין חיתוך";
+        }
+      } else {
+        document.getElementById("info-vertex").textContent = "ישר (a=0)";
+        document.getElementById("info-axis").textContent = "—";
+        document.getElementById("info-yint").textContent = `(0, ${fmt(c)})`;
+        document.getElementById("info-xint").textContent = b !== 0 ? `(${fmt(-c / b)}, 0)` : "—";
+      }
+      document.getElementById("explore-formula").textContent = fText;
+      document.getElementById("int-summary").innerHTML =
+        `y = ${fmt(a)}x² ${b >= 0 ? "+" : "-"} ${fmt(Math.abs(b))}x ${c >= 0 ? "+" : "-"} ${fmt(Math.abs(c))}<br/>` +
+        `y = ${fmt(state.m)}x ${state.n >= 0 ? "+" : "-"} ${fmt(Math.abs(state.n))}`;
+    }
+
+    function updateSolution() {
+      const { a, b, c, m, n } = state;
+      const B = b - m;
+      const C = c - n;
+      let html = `<div><strong>שלב 1 – השוואת המשוואות:</strong><br/>` +
+        `<span class="math-ltr">${fmt(a)}x² + ${fmt(b)}x + ${fmt(c)} = ${fmt(m)}x + ${fmt(n)}</span></div>`;
+      html += `<div><strong>שלב 2 – העברת אגפים:</strong><br/>` +
+        `<span class="math-ltr">${fmt(a)}x² + ${fmt(B)}x + ${fmt(C)} = 0</span></div>`;
+
+      if (a === 0) {
+        if (B !== 0) {
+          const x = -C / B;
+          html += `<div><strong>שלב 3 – משוואה ליניארית:</strong><br/>` +
+            `<span class="math-ltr">x = ${fmt(x)}, y = ${fmt(m * x + n)}</span></div>`;
+        } else {
+          html += `<div><strong>מסקנה:</strong> ${C === 0 ? "אינסוף נקודות חיתוך (מתלכדים)" : "אין חיתוך (מקבילים)"}</div>`;
+        }
+      } else {
+        const D = B * B - 4 * a * C;
+        html += `<div><strong>שלב 3 – חישוב דיסקרימיננטה (Δ):</strong><br/>` +
+          `<span class="math-ltr">Δ = (${fmt(B)})² - 4·(${fmt(a)})·(${fmt(C)}) = ${fmt(D)}</span></div>`;
+        if (D < 0) {
+          html += `<div><strong>מסקנה:</strong> Δ &lt; 0, לכן <strong>אין נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
+        } else if (Math.abs(D) <= 1e-9) {
+          const x = -B / (2 * a);
+          html += `<div><strong>מסקנה:</strong> Δ = 0, לכן הישר משיק לפרבולה בנקודה אחת:<br/>` +
+            `<span class="math-ltr">(${fmt(x)}, ${fmt(m * x + n)})</span></div>`;
+        } else {
+          const x1 = (-B - Math.sqrt(D)) / (2 * a);
+          const x2 = (-B + Math.sqrt(D)) / (2 * a);
+          html += `<div><strong>מסקנה:</strong> Δ &gt; 0, לכן יש <strong>2 נקודות חיתוך</strong>:<br/>` +
+            `<span class="math-ltr">(${fmt(x1)}, ${fmt(m * x1 + n)})</span> ו-<span class="math-ltr">(${fmt(x2)}, ${fmt(m * x2 + n)})</span></div>`;
+        }
+      }
+      document.getElementById("solution-box").innerHTML = html;
+    }
+
+    function renderEqList() {
+      const list = document.getElementById("eq-list");
+      list.innerHTML = "";
+      state.freeEqs.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "eq-item";
+        div.innerHTML = `
+          <span class="eq-dot" style="background:${item.color}"></span>
+          <span class="eq-text">${item.expr}</span>
+          <button class="pill-btn" style="flex:0;min-width:auto;padding:4px 8px;" data-toggle="${idx}">${item.visible ? "הסתר" : "הצג"}</button>
+          <button class="calc-btn danger" style="padding:4px 8px;" data-del="${idx}">✕</button>
+        `;
+        list.appendChild(div);
+      });
+      list.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.toggle);
+          state.freeEqs[i].visible = !state.freeEqs[i].visible;
+          renderEqList(); draw();
+        };
+      });
+      list.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          state.freeEqs.splice(Number(btn.dataset.del), 1);
+          renderEqList(); draw();
+        };
+      });
+    }
+
+    // Event wiring
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        ["explore", "free", "intersect"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== state.tab);
+        });
+        updateExploreUI();
+        draw();
+      };
+    });
+
+    document.querySelectorAll("[data-form]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-form]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.form = btn.dataset.form;
+        updateExploreUI();
+      };
+    });
+
+    ["a", "b", "c", "m", "n"].forEach(k => {
+      document.getElementById("slider-" + k).oninput = (e) => {
+        state[k] = parseFloat(e.target.value);
+        if (k === "m" || k === "n") document.getElementById("val-" + k).textContent = fmt(state[k]);
+        updateExploreUI();
+        if (document.getElementById("solution-box").classList.contains("open")) updateSolution();
+        draw();
+      };
+    });
+
+    document.getElementById("chk-points").onchange = e => { state.showPoints = e.target.checked; draw(); };
+    document.getElementById("chk-posneg").onchange = e => { state.showPosNeg = e.target.checked; draw(); };
+    document.getElementById("chk-incdec").onchange = e => { state.showIncDec = e.target.checked; draw(); };
+
+    document.getElementById("btn-add-eq").onclick = () => {
+      const val = document.getElementById("free-input").value.trim();
+      if (!val) return;
+      state.freeEqs.push({ expr: val, color: palette[state.freeEqs.length % palette.length], visible: true });
+      renderEqList();
+      draw();
+    };
+
+    document.getElementById("calc-pad").onclick = (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const input = document.getElementById("free-input");
+      if (btn.dataset.ins) input.value += btn.dataset.ins;
+      else if (btn.dataset.act === "back") input.value = input.value.slice(0, -1);
+      else if (btn.dataset.act === "clear") input.value = "";
+      input.focus();
+    };
+
+    document.getElementById("btn-show-sol").onclick = () => {
+      const box = document.getElementById("solution-box");
+      updateSolution();
+      box.classList.add("open");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    // Pan & Zoom (Mouse + Touch + Pinch)
+    canvas.addEventListener("mousedown", e => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+    });
+    window.addEventListener("mouseup", () => state.dragging = false);
+    window.addEventListener("mousemove", e => {
+      if (!state.dragging) return;
+      state.offsetX += e.clientX - state.lastX;
+      state.offsetY += e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      draw();
+    });
+
+    let lastTouchDist = null;
+    let lastTouchCenter = null;
+
+    function getTouchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+    function getTouchCenter(t1, t2) {
+      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+    }
+
+    canvas.addEventListener("touchstart", e => {
+      e.preventDefault();
+      if (e.touches.length === 1) {
+        state.dragging = true;
+        lastTouchDist = null;
+        lastTouchCenter = null;
+        state.lastX = e.touches[0].clientX;
+        state.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        state.dragging = false;
+        lastTouchDist = getTouchDist(e.touches[0], e.touches[1]);
+        lastTouchCenter = getTouchCenter(e.touches[0], e.touches[1]);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && state.dragging) {
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        state.offsetX += tx - state.lastX;
+        state.offsetY += ty - state.lastY;
+        state.lastX = tx;
+        state.lastY = ty;
+        draw();
+      } else if (e.touches.length === 2) {
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const center = getTouchCenter(e.touches[0], e.touches[1]);
+        if (lastTouchDist !== null && lastTouchDist > 0) {
+          const factor = dist / lastTouchDist;
+          state.scale = Math.max(10, Math.min(80, state.scale * factor));
+        }
+        if (lastTouchCenter !== null) {
+          state.offsetX += center.x - lastTouchCenter.x;
+          state.offsetY += center.y - lastTouchCenter.y;
+        }
+        lastTouchDist = dist;
+        lastTouchCenter = center;
+        draw();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", e => {
+      if (e.touches.length === 1) {
+        state.dragging = true;
+        lastTouchDist = null;
+        lastTouchCenter = null;
+        state.lastX = e.touches[0].clientX;
+        state.lastY = e.touches[0].clientY;
+      } else {
+        state.dragging = false;
+        lastTouchDist = null;
+        lastTouchCenter = null;
+      }
+    });
+
+    canvas.addEventListener("touchcancel", () => {
+      state.dragging = false;
+      lastTouchDist = null;
+      lastTouchCenter = null;
+    });
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      state.scale = Math.max(10, Math.min(80, state.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+      draw();
+    }, { passive: false });
+
+    document.getElementById("zoom-in").onclick = () => { state.scale = Math.min(80, state.scale * 1.2); draw(); };
+    document.getElementById("zoom-out").onclick = () => { state.scale = Math.max(10, state.scale * 0.82); draw(); };
+    document.getElementById("reset-view").onclick = () => { state.scale = 28; state.offsetX = 0; state.offsetY = 0; draw(); };
+
+    renderEqList();
+    updateExploreUI();
+    resize();
+  </script>
+</body>
+</html>
