@@ -1178,7 +1178,7 @@
         if (n.type === "tok") {
           out += n.val === "÷" ? "/" : n.val;
         } else if (n.type === "frac") {
-          out += `(${seqToRaw(n.num)})/(${seqToRaw(n.den)})`;
+          out += `((${seqToRaw(n.num)})/(${seqToRaw(n.den)}))`;
         } else if (n.type === "pow") {
           out += `^(${seqToRaw(n.exp)})`;
         } else if (n.type === "sqrt") {
