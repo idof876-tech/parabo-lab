@@ -52,7 +52,8 @@
     header span.subtitle { font-size: 0.85rem; opacity: 0.9; }
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
       background: rgba(255,255,255,0.15);
       padding: 4px;
       border-radius: 10px;
@@ -61,12 +62,13 @@
       border: none;
       background: transparent;
       color: #e2e8f0;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       transition: all 0.2s;
+      white-space: nowrap;
     }
     .tab-btn.active {
       background: #ffffff;
@@ -82,6 +84,17 @@
       max-width: 1500px;
       width: 100%;
       margin: 0 auto;
+    }
+    main.quadratic-mode {
+      grid-template-columns: 1fr !important;
+      max-width: 1120px;
+    }
+    main.quadratic-mode .canvas-card {
+      display: none !important;
+    }
+    main.quadratic-mode .panel {
+      max-height: none;
+      overflow: visible;
     }
     .panel-toggle-btn {
       display: none;
@@ -294,13 +307,6 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
-    .math-seq {
-      display: inline-flex;
-      align-items: center;
-      gap: 1px;
-      min-height: 1.15em;
-      vertical-align: middle;
-    }
     .math-tok {
       display: inline-flex;
       align-items: center;
@@ -467,8 +473,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.06s, background 0.12s;
     }
     .calc-btn:hover { background: #e2e8f0; }
+    .calc-btn.pressing { transform: scale(0.95); background: #cbd5e1 !important; }
     .calc-btn.var { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
     .calc-btn.op { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
     .calc-btn.nav { background: #f1f5f9; color: #334155; border-color: #cbd5e1; font-size: 1.05rem; }
@@ -597,6 +607,7 @@
     .solution-box.open { display: block; animation: fadeIn 0.25s ease; }
     .math-ltr {
       direction: ltr;
+      unicode-bidi: isolate;
       display: inline-flex;
       align-items: center;
       font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
@@ -606,6 +617,12 @@
       border-radius: 5px;
       border: 1px solid #dcfce7;
       margin: 2px 0;
+    }
+    .bidi-math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
     }
     .sol-step { margin-bottom: 8px; }
     .sol-step:last-child { margin-bottom: 0; }
@@ -647,6 +664,158 @@
       margin-top: 10px;
     }
     .modal-actions button { flex: 1; }
+
+    /* ===== Tab 4: Quadratic Solver Full-Width Layout ===== */
+    .quad-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .quad-grid {
+        grid-template-columns: 390px 1fr;
+        align-items: start;
+      }
+    }
+    .quad-controls-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .quad-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .quad-ex-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      direction: ltr;
+    }
+    .quad-ex-btn:hover {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .quad-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .quad-step-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .quad-step-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 14px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: #0f172a;
+      user-select: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .quad-step-card:not([open]) summary { border-bottom: none; }
+    .quad-step-card summary::-webkit-details-marker { display: none; }
+    .quad-step-card summary::after {
+      content: "▼";
+      font-size: 0.72rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    .quad-step-card[open] summary::after { transform: rotate(180deg); }
+    .quad-badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .quad-step-body {
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #334155;
+    }
+    .quad-math-chip {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: #0f172a;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .quad-math-chip-rtl {
+      direction: rtl;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: #0f172a;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .quad-final-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .quad-final-title {
+      font-weight: 800;
+      color: #166534;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+    .quad-status-ok { color: #15803d; font-weight: 800; }
+    .quad-status-bad { color: #dc2626; font-weight: 800; text-decoration: line-through; }
   </style>
 </head>
 <body>
@@ -659,6 +828,7 @@
       <button class="tab-btn active" data-tab="explore">חקר פרבולה</button>
       <button class="tab-btn" data-tab="free">חופשי</button>
       <button class="tab-btn" data-tab="intersect">חיתוך וישר</button>
+      <button class="tab-btn" data-tab="quadratic">משוואות ריבועיות</button>
     </nav>
   </header>
 
@@ -722,7 +892,7 @@
           <div class="calc-grid" id="calc-pad"></div>
 
           <div class="eq-list" id="eq-list"></div>
-          <p class="hint">טיפ: לחץ בכל מקום בנוסחה או השתמש בחצים <code>←</code> <code>→</code> כדי לערוך באמצע הביטוי. אפשר לכתוב גם עם מקלדת.</p>
+          <p class="hint">טיפ: לחץ בכל מקום בנוסחה או החזק לחיצה ארוכה על <code>⌫</code> / <code>←</code> / <code>→</code> לתנועה ומחיקה מהירה.</p>
         </div>
 
         <!-- Tab 3: Intersect -->
@@ -778,6 +948,36 @@
             <button type="button" class="primary-btn" id="btn-sol-points" style="background:#0f766e;">פתרון נקודות על הישר</button>
           </div>
           <div class="solution-box" id="solution-box"></div>
+        </div>
+
+        <!-- Tab 4: Quadratic & Rational Equation Solver (Full Width) -->
+        <div id="tab-quadratic" class="hidden">
+          <div class="quad-toolbar">
+            <h2 class="section-title" style="margin:0;">פותר משוואות ריבועיות ושבריות — שלב אחר שלב</h2>
+          </div>
+
+          <div class="quad-grid">
+            <div class="quad-controls-card">
+              <div class="math-editor-row">
+                <div id="quad-math-editor" class="math-editor" tabindex="0" role="textbox" aria-label="עורך משוואה ריבועית ושברית"></div>
+                <button type="button" class="primary-btn" id="btn-solve-quad">פתור</button>
+              </div>
+              <div id="quad-error" class="eq-error hidden" role="alert"></div>
+              <div class="calc-grid" id="quad-calc-pad"></div>
+
+              <div style="font-size:0.8rem;font-weight:700;color:var(--muted);margin-top:4px;">דוגמאות מהירות:</div>
+              <div class="quad-examples">
+                <button type="button" class="quad-ex-btn" data-qex="(1-x)/(4-25x^2)+7/(25x^2+20x+4)=1/(5x+2)">(1-x)/(4-25x²)+7/(25x²+20x+4)=1/(5x+2)</button>
+                <button type="button" class="quad-ex-btn" data-qex="x^2-5x+6=0">x²−5x+6=0</button>
+                <button type="button" class="quad-ex-btn" data-qex="(x-1)(5x+2)+7(5x-2)=(5x-2)(5x+2)">(x−1)(5x+2)+7(5x−2)=(5x−2)(5x+2)</button>
+                <button type="button" class="quad-ex-btn" data-qex="1/(x-2)+1/(x+2)=4/(x^2-4)">1/(x−2)+1/(x+2)=4/(x²−4)</button>
+                <button type="button" class="quad-ex-btn" data-qex="2/(x-1)+3/(x+1)=5">2/(x−1)+3/(x+1)=5</button>
+              </div>
+              <p class="hint" style="margin-bottom:0;">לחיצה ארוכה על <code>⌫</code> / <code>←</code> / <code>→</code> לתנועה ומחיקה מהירה. החישוב מבוצע בשברים שלמים מדויקים (ללא עיגולים עשרוניים).</p>
+            </div>
+
+            <div id="quad-output-area"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -837,13 +1037,7 @@
     const palette = ["#2563eb", "#dc2626", "#16a34a", "#7c3aed", "#d97706", "#0891b2"];
 
     /* =========================================================================
-       WYSIWYG Math AST Editor (No raw text input)
-       Node types:
-         { type: 'tok', val: string }
-         { type: 'frac', num: Seq, den: Seq }
-         { type: 'pow', exp: Seq }
-         { type: 'sqrt', inner: Seq }
-       Path: array of { idx: number, slot: 'num'|'den'|'exp'|'inner' }
+       WYSIWYG Math AST Editor
        ========================================================================= */
     function escapeHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -879,16 +1073,11 @@
       return true;
     }
 
-    function cloneSeq(seq) {
-      return JSON.parse(JSON.stringify(seq));
-    }
-
     function exprToSeq(raw) {
       const s = String(raw || "")
         .replace(/\s+/g, "")
         .replace(/−/g, "-")
         .replace(/×/g, "*")
-        .replace(/÷/g, "/")
         .replace(/²/g, "^2")
         .replace(/³/g, "^3")
         .replace(/sqrt\(/gi, "√(");
@@ -925,7 +1114,6 @@
           }
           if (ch === "/") {
             i++;
-            // Pull simple preceding numerator (number/x/y or parenthesized group)
             const num = [];
             if (seq.length > 0) {
               const last = seq[seq.length - 1];
@@ -988,42 +1176,16 @@
       for (let i = 0; i < seq.length; i++) {
         const n = seq[i];
         if (n.type === "tok") {
-          out += n.val;
+          out += n.val === "÷" ? "/" : n.val;
         } else if (n.type === "frac") {
-          const numStr = seqToRaw(n.num);
-          const denStr = seqToRaw(n.den);
-          out += `(${numStr})/(${denStr})`;
+          out += `(${seqToRaw(n.num)})/(${seqToRaw(n.den)})`;
         } else if (n.type === "pow") {
-          const expStr = seqToRaw(n.exp);
-          out += `^(${expStr})`;
+          out += `^(${seqToRaw(n.exp)})`;
         } else if (n.type === "sqrt") {
-          const inStr = seqToRaw(n.inner);
-          out += `sqrt(${inStr})`;
+          out += `sqrt(${seqToRaw(n.inner)})`;
         }
       }
       return out;
-    }
-
-    function seqToPrettyString(seq) {
-      let out = "";
-      for (let i = 0; i < seq.length; i++) {
-        const n = seq[i];
-        if (n.type === "tok") {
-          if (n.val === "*") out += "·";
-          else if (n.val === "-") out += " − ";
-          else if (n.val === "+") out += " + ";
-          else if (n.val === "=") out += " = ";
-          else out += n.val;
-        } else if (n.type === "frac") {
-          out += `${seqToPrettyString(n.num)}/${seqToPrettyString(n.den)}`;
-        } else if (n.type === "pow") {
-          const e = seqToPrettyString(n.exp).trim();
-          out += e === "2" ? "²" : e === "3" ? "³" : `^${e}`;
-        } else if (n.type === "sqrt") {
-          out += `√(${seqToPrettyString(n.inner)})`;
-        }
-      }
-      return out.replace(/\s+/g, " ").trim();
     }
 
     function validateSeqStructure(seq) {
@@ -1069,10 +1231,11 @@
         if (n.type === "tok") {
           let cls = "math-tok";
           let disp = n.val;
-          if (["+", "-", "*", "="].includes(n.val)) {
+          if (["+", "-", "*", "=", "÷", "/"].includes(n.val)) {
             cls += " op";
             if (n.val === "*") disp = "·";
             if (n.val === "-") disp = "−";
+            if (n.val === "/") disp = "÷";
           } else if (n.val === "x" || n.val === "y") {
             cls += " var";
           }
@@ -1122,6 +1285,9 @@
         },
         getRaw() {
           return seqToRaw(this.root);
+        },
+        getDisplayHTML() {
+          return renderSeqHTML(this.root, [], null, false, true);
         },
         validate() {
           const sCheck = validateSeqStructure(this.root);
@@ -1207,12 +1373,8 @@
                 (parentNode.type === "pow" && parentNode.exp.length === 0) ||
                 (parentNode.type === "sqrt" && parentNode.inner.length === 0);
               this.path = parentPath;
-              if (isEmpty) {
-                parentList.splice(step.idx, 1);
-                this.pos = step.idx;
-              } else {
-                this.pos = step.idx;
-              }
+              parentList.splice(step.idx, isEmpty ? 1 : 0);
+              this.pos = step.idx;
             }
           }
           this.focused = true;
@@ -1292,7 +1454,7 @@
           if (e.key === "ArrowLeft") { e.preventDefault(); this.moveLeft(); return true; }
           if (e.key === "ArrowRight") { e.preventDefault(); this.moveRight(); return true; }
           if (e.key === "Backspace") { e.preventDefault(); this.backspace(); return true; }
-          if (e.key === "/") { e.preventDefault(); this.insertFrac(); return true; }
+          if (e.key === "/") { e.preventDefault(); this.insertToken("÷"); return true; }
           if (e.key === "^") { e.preventDefault(); this.insertPow(); return true; }
           if (e.key.length === 1 && /[0-9.xy+\-*=()]/.test(e.key.toLowerCase())) {
             e.preventDefault();
@@ -1341,42 +1503,73 @@
       return editor;
     }
 
+    function attachLongPress(btn, actionFn) {
+      let delayTimer = null;
+      let repeatTimer = null;
+      const stop = () => {
+        if (delayTimer) { clearTimeout(delayTimer); delayTimer = null; }
+        if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+        btn.classList.remove("pressing");
+      };
+      const start = (e) => {
+        e.preventDefault();
+        stop();
+        btn.classList.add("pressing");
+        actionFn();
+        delayTimer = setTimeout(() => {
+          repeatTimer = setInterval(actionFn, 60);
+        }, 350);
+      };
+      btn.addEventListener("pointerdown", start);
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointerleave", stop);
+      btn.addEventListener("pointercancel", stop);
+    }
+
     function buildCalcPad(container, getEditor, onSubmit) {
       container.innerHTML = `
         <button type="button" class="calc-btn" data-ins="7">7</button>
         <button type="button" class="calc-btn" data-ins="8">8</button>
         <button type="button" class="calc-btn" data-ins="9">9</button>
-        <button type="button" class="calc-btn op" data-act="frac" title="שבר"><span class="btn-frac"><span>□</span><span>□</span></span></button>
-        <button type="button" class="calc-btn danger" data-act="back" title="מחק">⌫</button>
+        <button type="button" class="calc-btn op" data-ins="÷" title="חילוק / חלקי">÷</button>
+        <button type="button" class="calc-btn danger" data-act="back" title="מחק (לחיצה ארוכה)">⌫</button>
 
         <button type="button" class="calc-btn" data-ins="4">4</button>
         <button type="button" class="calc-btn" data-ins="5">5</button>
         <button type="button" class="calc-btn" data-ins="6">6</button>
-        <button type="button" class="calc-btn op" data-ins="*">×</button>
+        <button type="button" class="calc-btn op" data-ins="*" title="כפל">×</button>
         <button type="button" class="calc-btn danger" data-act="clear" title="נקה הכל">C</button>
 
         <button type="button" class="calc-btn" data-ins="1">1</button>
         <button type="button" class="calc-btn" data-ins="2">2</button>
         <button type="button" class="calc-btn" data-ins="3">3</button>
-        <button type="button" class="calc-btn op" data-ins="-">−</button>
+        <button type="button" class="calc-btn op" data-ins="-" title="חיסור">−</button>
         <button type="button" class="calc-btn var" data-act="pow" title="חזקה">xⁿ</button>
 
         <button type="button" class="calc-btn" data-ins="0">0</button>
         <button type="button" class="calc-btn" data-ins=".">.</button>
-        <button type="button" class="calc-btn op" data-ins="=">=</button>
-        <button type="button" class="calc-btn op" data-ins="+">+</button>
+        <button type="button" class="calc-btn op" data-ins="=" title="שווה">=</button>
+        <button type="button" class="calc-btn op" data-ins="+" title="חיבור">+</button>
         <button type="button" class="calc-btn var" data-act="sq" title="בריבוע">x²</button>
 
         <button type="button" class="calc-btn var" data-ins="x">x</button>
         <button type="button" class="calc-btn var" data-ins="y">y</button>
         <button type="button" class="calc-btn op" data-ins="(">(</button>
         <button type="button" class="calc-btn op" data-ins=")">)</button>
-        <button type="button" class="calc-btn var" data-act="sqrt" title="שורש">√</button>
+        <button type="button" class="calc-btn op" data-act="frac" title="שבר"><span class="btn-frac"><span>□</span><span>□</span></span></button>
 
-        <button type="button" class="calc-btn nav" data-act="left" style="grid-column: span 2;">←</button>
-        <button type="button" class="calc-btn nav" data-act="right" style="grid-column: span 2;">→</button>
-        <button type="button" class="calc-btn op" data-act="enter" title="אישור">↵</button>
+        <button type="button" class="calc-btn nav" data-act="left">←</button>
+        <button type="button" class="calc-btn nav" data-act="right">→</button>
+        <button type="button" class="calc-btn var" data-act="sqrt" title="שורש">√</button>
+        <button type="button" class="calc-btn op" data-act="enter" style="grid-column: span 2;" title="אישור">↵</button>
       `;
+
+      const backBtn = container.querySelector('[data-act="back"]');
+      const leftBtn = container.querySelector('[data-act="left"]');
+      const rightBtn = container.querySelector('[data-act="right"]');
+      if (backBtn) attachLongPress(backBtn, () => { const ed = getEditor(); if (ed) ed.backspace(); });
+      if (leftBtn) attachLongPress(leftBtn, () => { const ed = getEditor(); if (ed) ed.moveLeft(); });
+      if (rightBtn) attachLongPress(rightBtn, () => { const ed = getEditor(); if (ed) ed.moveRight(); });
 
       container.addEventListener("mousedown", (e) => {
         if (e.target.closest("button")) e.preventDefault();
@@ -1385,6 +1578,7 @@
       container.addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        if (["back", "left", "right"].includes(btn.dataset.act)) return;
         const ed = getEditor();
         if (!ed) return;
         if (btn.dataset.ins) ed.insertToken(btn.dataset.ins);
@@ -1392,10 +1586,7 @@
         else if (btn.dataset.act === "sqrt") ed.insertSqrt();
         else if (btn.dataset.act === "sq") ed.insertPow("2");
         else if (btn.dataset.act === "pow") ed.insertPow();
-        else if (btn.dataset.act === "back") ed.backspace();
         else if (btn.dataset.act === "clear") ed.clear();
-        else if (btn.dataset.act === "left") ed.moveLeft();
-        else if (btn.dataset.act === "right") ed.moveRight();
         else if (btn.dataset.act === "enter" && onSubmit) onSubmit();
       });
     }
@@ -1405,6 +1596,7 @@
        ========================================================================= */
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       canvas.width = rect.width * devicePixelRatio;
       canvas.height = rect.height * devicePixelRatio;
       ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
@@ -1492,7 +1684,6 @@
       ctx.moveTo(ox, 0); ctx.lineTo(ox, h);
       ctx.stroke();
 
-      // Force LTR so minus signs always appear before digits
       ctx.save();
       ctx.direction = "ltr";
       ctx.fillStyle = "#475569";
@@ -1773,6 +1964,7 @@
     }
 
     function draw() {
+      if (state.tab === "quadratic") return;
       placedLabelRects = [];
       drawGrid();
       if (state.tab === "explore") drawParabola();
@@ -1870,15 +2062,14 @@
           html += `<div class="sol-step"><strong>שלב 3 – חישוב דיסקרימיננטה (Δ):</strong><br/>` +
             `<span class="math-ltr">Δ = (${fmt(B)})² − 4·(${fmt(a)})·(${fmt(C)}) = ${fmt(D)}</span></div>`;
           if (D < -1e-9) {
-            html += `<div class="sol-step"><strong>מסקנה:</strong> Δ &lt; 0, לכן <strong>אין נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
+            html += `<div class="sol-step"><strong>מסקנה:</strong> <span class="bidi-math">Δ &lt; 0</span>, לכן <strong>אין נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
           } else if (Math.abs(D) <= 1e-9) {
-            html += `<div class="sol-step"><strong>מסקנה:</strong> Δ = 0, לכן יש <strong>נקודת חיתוך אחת</strong> (הישר משיק לפרבולה).</div>`;
+            html += `<div class="sol-step"><strong>מסקנה:</strong> <span class="bidi-math">Δ = 0</span>, לכן יש <strong>נקודת חיתוך אחת</strong> (הישר משיק לפרבולה).</div>`;
           } else {
-            html += `<div class="sol-step"><strong>מסקנה:</strong> Δ &gt; 0, לכן יש <strong>2 נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
+            html += `<div class="sol-step"><strong>מסקנה:</strong> <span class="bidi-math">Δ &gt; 0</span>, לכן יש <strong>2 נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
           }
         }
       } else {
-        // Full points calculation
         if (a === 0) {
           if (B !== 0) {
             const x = -C / B;
@@ -1896,7 +2087,7 @@
           html += `<div class="sol-step"><strong>שלב 3 – נוסחת השורשים למציאת x:</strong><br/>` +
             `<span class="math-ltr">Δ = (${fmt(B)})² − 4·(${fmt(a)})·(${fmt(C)}) = ${fmt(D)}</span></div>`;
           if (D < -1e-9) {
-            html += `<div class="sol-step"><strong>מסקנה:</strong> כיוון ש־Δ &lt; 0, אין פתרון ממשי ואין נקודות חיתוך.</div>`;
+            html += `<div class="sol-step"><strong>מסקנה:</strong> כיוון ש־<span class="bidi-math">Δ &lt; 0</span>, אין פתרון ממשי ואין נקודות חיתוך.</div>`;
           } else if (Math.abs(D) <= 1e-9) {
             const x = -B / (2 * a);
             const y = m * x + n;
@@ -1913,7 +2104,7 @@
             html += `<div class="sol-step">` +
               `<span class="math-ltr">x₁ = (−(${fmt(B)}) − √(${fmt(D)})) / (${fmt(2 * a)}) = ${fmt(x1)}</span><br/>` +
               `<span class="math-ltr">x₂ = (−(${fmt(B)}) + √(${fmt(D)})) / (${fmt(2 * a)}) = ${fmt(x2)}</span></div>`;
-            html += `<div class="sol-step"><strong>שלב 4 – הצבה במשוואת הישר (y = ${lineTxt}):</strong><br/>` +
+            html += `<div class="sol-step"><strong>שלב 4 – הצבה במשוואת הישר (<span class="bidi-math">y = ${lineTxt}</span>):</strong><br/>` +
               `<span class="math-ltr">y₁ = ${fmt(m)}·(${fmt(x1)}) + (${fmt(n)}) = ${fmt(y1)}</span><br/>` +
               `<span class="math-ltr">y₂ = ${fmt(m)}·(${fmt(x2)}) + (${fmt(n)}) = ${fmt(y2)}</span></div>`;
             html += `<div class="sol-step"><strong>נקודות החיתוך:</strong> ` +
@@ -1927,7 +2118,7 @@
     }
 
     /* =========================================================================
-       Free Tab Wiring (WYSIWYG Math Editor + List Editing)
+       Free Tab Wiring
        ========================================================================= */
     const freeErrorEl = document.getElementById("free-error");
     function setFreeError(msg) {
@@ -2032,7 +2223,7 @@
        ========================================================================= */
     const modalEl = document.getElementById("manual-modal");
     const modalErrorEl = document.getElementById("modal-error");
-    let modalTarget = null; // 'parabola' | 'line'
+    let modalTarget = null;
 
     function setModalError(msg) {
       if (!msg) { modalErrorEl.textContent = ""; modalErrorEl.classList.add("hidden"); }
@@ -2120,17 +2311,20 @@
     /* =========================================================================
        Tabs, Sliders, Toggles, Solution Buttons
        ========================================================================= */
+    const mainEl = document.querySelector("main");
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      state.tab = tabName;
+      mainEl.classList.toggle("quadratic-mode", tabName === "quadratic");
+      ["explore", "free", "intersect", "quadratic"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+      updateExploreUI();
+      if (tabName !== "quadratic") resize();
+    }
+
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.tab = btn.dataset.tab;
-        ["explore", "free", "intersect"].forEach(t => {
-          document.getElementById("tab-" + t).classList.toggle("hidden", t !== state.tab);
-        });
-        updateExploreUI();
-        draw();
-      };
+      btn.onclick = () => switchTab(btn.dataset.tab);
     });
 
     document.querySelectorAll("[data-form]").forEach(btn => {
@@ -2174,7 +2368,6 @@
       document.getElementById("solution-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
-    // Mobile controls collapse / expand toggle
     const controlPanel = document.getElementById("control-panel");
     const togglePanelBtn = document.getElementById("btn-toggle-panel");
     const togglePanelText = document.getElementById("panel-toggle-text");
@@ -2187,7 +2380,7 @@
       resize();
     };
 
-    // Pan & Zoom (Mouse + Touch + Pinch)
+    // Pan & Zoom
     canvas.addEventListener("mousedown", e => {
       state.dragging = true;
       state.lastX = e.clientX;
@@ -2279,8 +2472,888 @@
     document.getElementById("zoom-out").onclick = () => { state.scale = Math.max(10, state.scale * 0.82); draw(); };
     document.getElementById("reset-view").onclick = () => { state.scale = 28; state.offsetX = 0; state.offsetY = 0; draw(); };
 
+    /* =========================================================================
+       Tab 4: Exact Integer / Rational Quadratic & Rational Equation Solver
+       (No hardcoded solutions! General AST + Rational Function Engine)
+       ========================================================================= */
+    function qGcdInt(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    }
+    function qLcmInt(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return Math.abs(Math.round(a / qGcdInt(a, b) * b));
+    }
+    function qIsPerfectSquare(n) {
+      if (n < 0) return false;
+      const r = Math.round(Math.sqrt(n));
+      return r * r === n;
+    }
+    const qFracHTML = (num, den) => `<span class="m-frac"><span class="m-num">${num}</span><span class="m-den">${den}</span></span>`;
+    const qSqrtHTML = (inner) => `<span class="m-sqrt"><span class="m-rad">√</span><span class="m-radicand">${inner}</span></span>`;
+
+    class QRational {
+      constructor(num, den = 1) {
+        if (den === 0) throw new Error("חלוקה באפס");
+        if (den < 0) { num = -num; den = -den; }
+        if (num === 0) { this.num = 0; this.den = 1; return; }
+        const g = qGcdInt(num, den);
+        this.num = Math.round(num / g);
+        this.den = Math.round(den / g);
+      }
+      static from(v) {
+        if (v instanceof QRational) return v;
+        if (Number.isInteger(v)) return new QRational(v, 1);
+        const s = String(v);
+        if (s.includes(".")) {
+          const dec = s.split(".")[1].length;
+          const mult = Math.pow(10, Math.min(dec, 6));
+          return new QRational(Math.round(Number(v) * mult), mult);
+        }
+        return new QRational(Math.round(Number(v)), 1);
+      }
+      add(o) { o = QRational.from(o); return new QRational(this.num * o.den + o.num * this.den, this.den * o.den); }
+      sub(o) { o = QRational.from(o); return new QRational(this.num * o.den - o.num * this.den, this.den * o.den); }
+      mul(o) { o = QRational.from(o); return new QRational(this.num * o.num, this.den * o.den); }
+      div(o) { o = QRational.from(o); if (o.num === 0) throw new Error("חלוקה באפס"); return new QRational(this.num * o.den, this.den * o.num); }
+      neg() { return new QRational(-this.num, this.den); }
+      isZero() { return this.num === 0; }
+      isOne() { return this.num === 1 && this.den === 1; }
+      isNegOne() { return this.num === -1 && this.den === 1; }
+      isInt() { return this.den === 1; }
+      eq(o) { o = QRational.from(o); return this.num === o.num && this.den === o.den; }
+      toNumber() { return this.num / this.den; }
+      toPlain() { return this.den === 1 ? `${this.num}` : `${this.num}/${this.den}`; }
+      toHTML(parenIfNeg = false) {
+        const sign = this.num < 0 ? "−" : "";
+        const absN = Math.abs(this.num);
+        const core = this.den === 1 ? `${sign}${absN}` : `${sign}${qFracHTML(absN, this.den)}`;
+        return (parenIfNeg && this.num < 0) ? `(${core})` : core;
+      }
+    }
+
+    // Polynomials: array of QRational [c0, c1, c2, ...]
+    function qTrimPoly(p) {
+      const r = p.map(c => QRational.from(c));
+      while (r.length > 1 && r[r.length - 1].isZero()) r.pop();
+      return r.length ? r : [new QRational(0)];
+    }
+    const qPolyZero = () => [new QRational(0)];
+    const qPolyConst = (v) => [QRational.from(v)];
+    const qPolyDeg = (p) => qTrimPoly(p).length - 1;
+    function qPolyAdd(a, b) {
+      const len = Math.max(a.length, b.length);
+      const out = [];
+      for (let i = 0; i < len; i++) out.push((a[i] || new QRational(0)).add(b[i] || new QRational(0)));
+      return qTrimPoly(out);
+    }
+    function qPolySub(a, b) {
+      const len = Math.max(a.length, b.length);
+      const out = [];
+      for (let i = 0; i < len; i++) out.push((a[i] || new QRational(0)).sub(b[i] || new QRational(0)));
+      return qTrimPoly(out);
+    }
+    function qPolyMul(a, b) {
+      const out = Array.from({ length: a.length + b.length - 1 }, () => new QRational(0));
+      for (let i = 0; i < a.length; i++) {
+        for (let j = 0; j < b.length; j++) out[i + j] = out[i + j].add(a[i].mul(b[j]));
+      }
+      return qTrimPoly(out);
+    }
+    function qPolyPow(p, n) {
+      let res = qPolyConst(1);
+      for (let i = 0; i < n; i++) res = qPolyMul(res, p);
+      return res;
+    }
+    function qPolyScale(p, s) {
+      s = QRational.from(s);
+      return qTrimPoly(p.map(c => c.mul(s)));
+    }
+    function qPolyToHTML(p) {
+      p = qTrimPoly(p);
+      const d = qPolyDeg(p);
+      if (d === 0 && p[0].isZero()) return "0";
+      let parts = [];
+      for (let i = d; i >= 0; i--) {
+        const c = p[i];
+        if (c.isZero()) continue;
+        const neg = c.num < 0;
+        const absC = neg ? c.neg() : c;
+        let term = "";
+        if (i === 0) term = absC.toHTML();
+        else {
+          const coef = absC.isOne() ? "" : absC.toHTML();
+          const v = i === 1 ? "<i>x</i>" : `<i>x</i><sup class="m-sup">${i}</sup>`;
+          term = coef + v;
+        }
+        if (parts.length === 0) parts.push((neg ? "−" : "") + term);
+        else parts.push((neg ? " − " : " + ") + term);
+      }
+      return parts.join("");
+    }
+    function qPolyGcdContent(p) {
+      const ints = qTrimPoly(p).map(c => Math.abs(c.num));
+      let g = 0;
+      for (const n of ints) if (n !== 0) g = g === 0 ? n : qGcdInt(g, n);
+      return g || 1;
+    }
+    function qDivisors(n) {
+      n = Math.abs(Math.round(n));
+      if (n === 0) return [1];
+      const ds = [];
+      for (let i = 1; i * i <= n; i++) {
+        if (n % i === 0) { ds.push(i); if (i !== n / i) ds.push(n / i); }
+      }
+      return ds.sort((a, b) => a - b);
+    }
+    function qCanonicalLinear(lin) {
+      let a = lin[1].num, b = lin[0].num;
+      const g = qGcdInt(a, b);
+      a /= g; b /= g;
+      let sign = 1;
+      if (a < 0) { a = -a; b = -b; sign = -1; }
+      return { sign, coeff: g, poly: [new QRational(b), new QRational(a)], key: `${a}x${b >= 0 ? "+" : ""}${b}` };
+    }
+    function qFactorPolyInt(p) {
+      p = qTrimPoly(p);
+      let denLcm = 1;
+      for (const c of p) denLcm = qLcmInt(denLcm, c.den);
+      let ip = p.map(c => c.mul(denLcm));
+      let coeff = new QRational(1, denLcm);
+      let deg = qPolyDeg(ip);
+      if (deg === 0) return { coeff: p[0], factors: [] };
+
+      const content = qPolyGcdContent(ip);
+      if (content > 1) {
+        ip = ip.map(c => new QRational(c.num / content, 1));
+        coeff = coeff.mul(content);
+      }
+      if (ip[deg].num < 0) {
+        ip = ip.map(c => c.neg());
+        coeff = coeff.neg();
+      }
+      const factors = [];
+      const addFactor = (linPoly, exp = 1) => {
+        const key = qPolyToHTML(linPoly);
+        const existing = factors.find(f => f.key === key);
+        if (existing) existing.exp += exp;
+        else factors.push({ poly: linPoly, exp, key });
+      };
+
+      let xPow = 0;
+      while (ip.length > 1 && ip[0].isZero()) { ip.shift(); xPow++; }
+      if (xPow > 0) addFactor([new QRational(0), new QRational(1)], xPow);
+
+      deg = qPolyDeg(ip);
+      if (deg === 1) {
+        const norm = qCanonicalLinear(ip);
+        coeff = coeff.mul(norm.sign * norm.coeff);
+        addFactor(norm.poly, 1);
+      } else if (deg === 2) {
+        const A = ip[2].num, B = ip[1].num, C = ip[0].num;
+        const D = B * B - 4 * A * C;
+        if (D >= 0 && qIsPerfectSquare(D)) {
+          const sq = Math.round(Math.sqrt(D));
+          const r1 = new QRational(-B - sq, 2 * A);
+          const r2 = new QRational(-B + sq, 2 * A);
+          const f1 = qCanonicalLinear([r1.num === 0 ? new QRational(0) : new QRational(-r1.num), new QRational(r1.den)]);
+          const f2 = qCanonicalLinear([r2.num === 0 ? new QRational(0) : new QRational(-r2.num), new QRational(r2.den)]);
+          const prodLead = f1.poly[1].num * f2.poly[1].num;
+          const scale = A / prodLead;
+          coeff = coeff.mul(scale);
+          addFactor(f1.poly, 1);
+          addFactor(f2.poly, 1);
+        } else {
+          factors.push({ poly: ip, exp: 1, key: qPolyToHTML(ip) });
+        }
+      } else if (deg > 2) {
+        let guard = 0;
+        while (qPolyDeg(ip) >= 2 && guard < 10) {
+          guard++;
+          const d = qPolyDeg(ip);
+          const lead = Math.abs(ip[d].num);
+          const cons = Math.abs(ip[0].num);
+          if (cons === 0) break;
+          const ps = qDivisors(cons);
+          const qs = qDivisors(lead);
+          let found = null;
+          for (const pp of ps) {
+            for (const qq of qs) {
+              for (const sgn of [1, -1]) {
+                const r = new QRational(sgn * pp, qq);
+                let val = new QRational(0);
+                let xp = new QRational(1);
+                for (let k = 0; k <= d; k++) { val = val.add(ip[k].mul(xp)); xp = xp.mul(r); }
+                if (val.isZero()) { found = r; break; }
+              }
+              if (found) break;
+            }
+            if (found) break;
+          }
+          if (!found) break;
+          const qPoly = Array(d).fill(new QRational(0));
+          qPoly[d - 1] = ip[d];
+          for (let k = d - 2; k >= 0; k--) qPoly[k] = ip[k + 1].add(qPoly[k + 1].mul(found));
+          const lin = qCanonicalLinear([new QRational(-found.num), new QRational(found.den)]);
+          coeff = coeff.mul(lin.sign);
+          addFactor(lin.poly, 1);
+          ip = qTrimPoly(qPoly.map(c => c.div(lin.poly[1].num)));
+        }
+        if (qPolyDeg(ip) > 0) {
+          const g = qPolyGcdContent(ip);
+          if (g > 1) { ip = ip.map(c => new QRational(c.num / g, 1)); coeff = coeff.mul(g); }
+          factors.push({ poly: ip, exp: 1, key: qPolyToHTML(ip) });
+        }
+      }
+      return { coeff, factors };
+    }
+    function qFactoredToHTML(factored) {
+      const { coeff, factors } = factored;
+      if (factors.length === 0) return coeff.toHTML();
+      let prefix = "";
+      if (coeff.isNegOne()) prefix = "−";
+      else if (!coeff.isOne()) prefix = coeff.toHTML();
+      const body = factors.map(f => {
+        const inner = (qPolyDeg(f.poly) === 1 && f.poly[0].isZero() && f.poly[1].isOne())
+          ? "<i>x</i>"
+          : `(${qPolyToHTML(f.poly)})`;
+        return f.exp > 1 ? `${inner}<sup class="m-sup">${f.exp}</sup>` : inner;
+      }).join("");
+      return prefix + body;
+    }
+
+    // Tokenizer & Recursive Descent Parser
+    function qTokenize(str) {
+      const s = String(str || "")
+        .replace(/\s+/g, "")
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/·/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3");
+      const toks = [];
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if (/[0-9.]/.test(ch)) {
+          let num = "";
+          while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+          toks.push({ type: "num", val: num });
+        } else if (ch === "x" || ch === "X") {
+          toks.push({ type: "var", val: "x" });
+          i++;
+        } else if ("+-*/^()=".includes(ch)) {
+          toks.push({ type: "op", val: ch });
+          i++;
+        } else {
+          throw new Error(`תו לא נתמך: ${ch}`);
+        }
+      }
+      const out = [];
+      for (let k = 0; k < toks.length; k++) {
+        const a = toks[k];
+        out.push(a);
+        const b = toks[k + 1];
+        if (!b) continue;
+        const aEnd = a.type === "num" || a.type === "var" || a.val === ")";
+        const bStart = b.type === "var" || b.val === "(";
+        if (aEnd && bStart) out.push({ type: "op", val: "*" });
+      }
+      return out;
+    }
+
+    function qParseExpr(str) {
+      const toks = qTokenize(str);
+      let pos = 0;
+      const peek = () => toks[pos];
+      const consume = () => toks[pos++];
+
+      function parseAdd() {
+        let node = parseMul();
+        while (peek() && peek().type === "op" && (peek().val === "+" || peek().val === "-")) {
+          const op = consume().val;
+          const right = parseMul();
+          node = { type: op === "+" ? "add" : "sub", left: node, right };
+        }
+        return node;
+      }
+      function parseMul() {
+        let node = parseUnary();
+        while (peek() && peek().type === "op" && (peek().val === "*" || peek().val === "/")) {
+          const op = consume().val;
+          const right = parseUnary();
+          node = { type: op === "*" ? "mul" : "div", left: node, right };
+        }
+        return node;
+      }
+      function parseUnary() {
+        if (peek() && peek().type === "op" && peek().val === "-") {
+          consume();
+          return { type: "neg", arg: parseUnary() };
+        }
+        if (peek() && peek().type === "op" && peek().val === "+") {
+          consume();
+          return parseUnary();
+        }
+        return parsePow();
+      }
+      function parsePow() {
+        let node = parsePrimary();
+        if (peek() && peek().type === "op" && peek().val === "^") {
+          consume();
+          const expNode = parseUnary();
+          node = { type: "pow", base: node, exp: expNode };
+        }
+        return node;
+      }
+      function parsePrimary() {
+        const t = peek();
+        if (!t) throw new Error("חסר ביטוי");
+        if (t.type === "num") { consume(); return { type: "num", val: QRational.from(t.val) }; }
+        if (t.type === "var") { consume(); return { type: "var" }; }
+        if (t.type === "op" && t.val === "(") {
+          consume();
+          const inner = parseAdd();
+          if (!peek() || peek().val !== ")") throw new Error("חסר סוגר סוגר )");
+          consume();
+          return inner;
+        }
+        throw new Error(`ביטוי לא תקין ליד ${t.val}`);
+      }
+      const ast = parseAdd();
+      if (pos < toks.length) throw new Error("חלק מהמשוואה לא נקלט — בדוק סוגריים וסימנים");
+      return ast;
+    }
+
+    function qAstToPoly(node) {
+      if (node.type === "num") return [node.val];
+      if (node.type === "var") return [new QRational(0), new QRational(1)];
+      if (node.type === "neg") return qPolyScale(qAstToPoly(node.arg), -1);
+      if (node.type === "add") return qPolyAdd(qAstToPoly(node.left), qAstToPoly(node.right));
+      if (node.type === "sub") return qPolySub(qAstToPoly(node.left), qAstToPoly(node.right));
+      if (node.type === "mul") return qPolyMul(qAstToPoly(node.left), qAstToPoly(node.right));
+      if (node.type === "pow") {
+        const expPoly = qAstToPoly(node.exp);
+        if (qPolyDeg(expPoly) !== 0 || !expPoly[0].isInt() || expPoly[0].num < 0 || expPoly[0].num > 6) {
+          throw new Error("חזקות מותרות: מספרים שלמים לא שליליים בלבד");
+        }
+        return qPolyPow(qAstToPoly(node.base), expPoly[0].num);
+      }
+      if (node.type === "div") {
+        const denP = qAstToPoly(node.right);
+        if (qPolyDeg(denP) === 0 && !denP[0].isZero()) {
+          return qPolyScale(qAstToPoly(node.left), new QRational(1).div(denP[0]));
+        }
+        throw new Error("נמצא שבר עם נעלם במכנה");
+      }
+      throw new Error("שגיאה בפענוח");
+    }
+
+    // Rational expression evaluator: supports multiplying/dividing fractions with x in denominator
+    function qAstToRational(node) {
+      if (node.type === "num") return { num: [node.val], den: qPolyConst(1) };
+      if (node.type === "var") return { num: [new QRational(0), new QRational(1)], den: qPolyConst(1) };
+      if (node.type === "neg") {
+        const a = qAstToRational(node.arg);
+        return { num: qPolyScale(a.num, -1), den: a.den };
+      }
+      if (node.type === "add" || node.type === "sub") {
+        const l = qAstToRational(node.left);
+        const r = qAstToRational(node.right);
+        const numL = qPolyMul(l.num, r.den);
+        const numR = qPolyMul(r.num, l.den);
+        return {
+          num: node.type === "add" ? qPolyAdd(numL, numR) : qPolySub(numL, numR),
+          den: qPolyMul(l.den, r.den)
+        };
+      }
+      if (node.type === "mul") {
+        const l = qAstToRational(node.left);
+        const r = qAstToRational(node.right);
+        return { num: qPolyMul(l.num, r.num), den: qPolyMul(l.den, r.den) };
+      }
+      if (node.type === "div") {
+        const l = qAstToRational(node.left);
+        const r = qAstToRational(node.right);
+        if (qPolyDeg(r.num) === 0 && r.num[0].isZero()) throw new Error("חלוקה באפס");
+        return { num: qPolyMul(l.num, r.den), den: qPolyMul(l.den, r.num) };
+      }
+      if (node.type === "pow") {
+        const expPoly = qAstToPoly(node.exp);
+        if (qPolyDeg(expPoly) !== 0 || !expPoly[0].isInt() || expPoly[0].num < 0 || expPoly[0].num > 6) {
+          throw new Error("חזקות מותרות: מספרים שלמים לא שליליים בלבד");
+        }
+        const b = qAstToRational(node.base);
+        return { num: qPolyPow(b.num, expPoly[0].num), den: qPolyPow(b.den, expPoly[0].num) };
+      }
+      throw new Error("שגיאה בפענוח");
+    }
+
+    // Collect every denominator polynomial appearing in divisions across the AST (for domain of definition)
+    function qCollectAllDenoms(node, out = []) {
+      if (!node) return out;
+      if (node.type === "div") {
+        const r = qAstToRational(node.right);
+        if (qPolyDeg(r.num) > 0) out.push(r.num);
+        if (qPolyDeg(r.den) > 0) out.push(r.den);
+      }
+      qCollectAllDenoms(node.left, out);
+      qCollectAllDenoms(node.right, out);
+      qCollectAllDenoms(node.arg, out);
+      qCollectAllDenoms(node.base, out);
+      return out;
+    }
+
+    // Extract additive terms from a side AST: [{ sign: 1|-1, num: Poly, den: Poly, denFactored }]
+    function qFlattenSideTerms(node, sign = 1, out = []) {
+      if (node.type === "add") {
+        qFlattenSideTerms(node.left, sign, out);
+        qFlattenSideTerms(node.right, sign, out);
+      } else if (node.type === "sub") {
+        qFlattenSideTerms(node.left, sign, out);
+        qFlattenSideTerms(node.right, -sign, out);
+      } else if (node.type === "neg") {
+        qFlattenSideTerms(node.arg, -sign, out);
+      } else {
+        const rat = qAstToRational(node);
+        out.push({ sign, num: rat.num, den: rat.den, denFactored: qFactorPolyInt(rat.den), rawNode: node });
+      }
+      return out;
+    }
+
+    function qHasParensToExpand(node) {
+      if (!node) return false;
+      if (node.type === "mul") {
+        const lAdd = node.left.type === "add" || node.left.type === "sub" || node.left.type === "neg";
+        const rAdd = node.right.type === "add" || node.right.type === "sub" || node.right.type === "neg";
+        if (lAdd || rAdd) return true;
+      }
+      if (node.type === "pow") {
+        if (node.base.type === "add" || node.base.type === "sub") return true;
+      }
+      return qHasParensToExpand(node.left) || qHasParensToExpand(node.right) || qHasParensToExpand(node.arg) || qHasParensToExpand(node.base);
+    }
+
+    function qTermFactoredHTML(t, showFactoredDen = true) {
+      if (qPolyDeg(t.den) === 0 && t.den[0].isOne()) return qPolyToHTML(t.num);
+      const dHtml = showFactoredDen ? qFactoredToHTML(t.denFactored) : qPolyToHTML(t.den);
+      return qFracHTML(qPolyToHTML(t.num), dHtml);
+    }
+
+    function qRenderTermsSide(terms, showFactoredDen = true) {
+      if (!terms.length) return "0";
+      return terms.map((t, idx) => {
+        const prefix = idx === 0 ? (t.sign < 0 ? "−" : "") : (t.sign < 0 ? " − " : " + ");
+        return prefix + qTermFactoredHTML(t, showFactoredDen);
+      }).join("");
+    }
+
+    function qRenderOriginalHTML(rawStr) {
+      return renderSeqHTML(exprToSeq(rawStr), [], null, false, true);
+    }
+
+    function solveQuadraticEquation(rawStr, originalDisplayHTML = null) {
+      let s = String(rawStr || "").trim().replace(/\s+/g, "");
+      if (!s) throw new Error("הזן משוואה לפתרון");
+      if (!s.includes("=")) s += "=0";
+      const eqParts = s.split("=");
+      if (eqParts.length !== 2 || !eqParts[0] || !eqParts[1]) throw new Error("המשוואה צריכה לכלול אגף שמאל ואגף ימין עם סימן =");
+
+      const leftAst = qParseExpr(eqParts[0]);
+      const rightAst = qParseExpr(eqParts[1]);
+
+      const leftTerms = qFlattenSideTerms(leftAst);
+      const rightTerms = qFlattenSideTerms(rightAst);
+      const allTerms = [...leftTerms, ...rightTerms];
+
+      const hasVarDenom = allTerms.some(t => qPolyDeg(t.den) > 0);
+      const steps = [];
+      let stepNum = 1;
+
+      steps.push({
+        num: stepNum++,
+        title: "המשוואה המקורית",
+        desc: "נרשום את המשוואה כפי שהוזנה:",
+        math: originalDisplayHTML || qRenderOriginalHTML(s)
+      });
+
+      const forbiddenRoots = [];
+      let polyLeft = qPolyZero();
+      let polyRight = qPolyZero();
+
+      if (hasVarDenom) {
+        steps.push({
+          num: stepNum++,
+          title: "פירוק המכנים לגורמים (מספרים שלמים)",
+          desc: "נפרק כל מכנה לגורמים לינאריים / ריבועיים שלמים כדי למצוא תחום הצבה ומכנה משותף מדויק:",
+          math: `${qRenderTermsSide(leftTerms, true)} = ${qRenderTermsSide(rightTerms, true)}`
+        });
+
+        const seenForb = new Set();
+        const extraDenoms = [...qCollectAllDenoms(leftAst), ...qCollectAllDenoms(rightAst)];
+        for (const pDen of extraDenoms) {
+          const fac = qFactorPolyInt(pDen);
+          for (const f of fac.factors) {
+            if (qPolyDeg(f.poly) === 1) {
+              const r = f.poly[0].neg().div(f.poly[1]);
+              if (!seenForb.has(r.toPlain())) {
+                seenForb.add(r.toPlain());
+                forbiddenRoots.push(r);
+              }
+            }
+          }
+        }
+        for (const t of allTerms) {
+          for (const f of t.denFactored.factors) {
+            if (qPolyDeg(f.poly) === 1) {
+              const r = f.poly[0].neg().div(f.poly[1]);
+              if (!seenForb.has(r.toPlain())) {
+                seenForb.add(r.toPlain());
+                forbiddenRoots.push(r);
+              }
+            }
+          }
+        }
+        const domHtml = forbiddenRoots.length
+          ? forbiddenRoots.map(r => `<i>x</i> ≠ ${r.toHTML()}`).join(", &nbsp;")
+          : "כל <i>x</i> ממשי";
+        steps.push({
+          num: stepNum++,
+          title: "תחום הצבה (איפוס מכנים)",
+          desc: "הערכים שמאפסים את המכנים אסורים להצבה במשוואה:",
+          math: domHtml
+        });
+
+        // Exact LCM of denominators
+        const lcmMap = new Map();
+        let lcmCoeff = 1;
+        for (const t of allTerms) {
+          const c = t.denFactored.coeff;
+          if (c.isInt()) lcmCoeff = qLcmInt(lcmCoeff, Math.abs(c.num));
+          for (const f of t.denFactored.factors) {
+            const cur = lcmMap.get(f.key);
+            if (!cur || f.exp > cur.exp) lcmMap.set(f.key, { poly: f.poly, exp: f.exp, key: f.key });
+          }
+        }
+        const lcmFactored = { coeff: new QRational(lcmCoeff), factors: Array.from(lcmMap.values()) };
+
+        steps.push({
+          num: stepNum++,
+          title: "מציאת מכנה משותף (כולל החזקה הגבוהה ביותר)",
+          desc: "לוקחים את כל הגורמים השונים במכנים, וכל גורם בחזקה הגבוהה ביותר שלו:",
+          math: `<span>מכנה משותף:</span> <bdi dir="ltr">${qFactoredToHTML(lcmFactored)}</bdi>`,
+          rtlChip: true
+        });
+
+        const buildSideAfterLCM = (terms) => {
+          const pieces = [];
+          let sumPoly = qPolyZero();
+          for (const t of terms) {
+            const multCoeff = lcmFactored.coeff.div(t.denFactored.coeff);
+            const multFactors = [];
+            for (const f of lcmFactored.factors) {
+              const df = t.denFactored.factors.find(x => x.key === f.key);
+              const needExp = f.exp - (df ? df.exp : 0);
+              if (needExp > 0) multFactors.push({ poly: f.poly, exp: needExp, key: f.key });
+            }
+            const multFactored = { coeff: multCoeff, factors: multFactors };
+            let multPoly = qPolyConst(multCoeff);
+            for (const mf of multFactors) multPoly = qPolyMul(multPoly, qPolyPow(mf.poly, mf.exp));
+
+            const termPoly = qPolyScale(qPolyMul(t.num, multPoly), t.sign);
+            sumPoly = qPolyAdd(sumPoly, termPoly);
+
+            const numHtml = (qPolyDeg(t.num) > 0 || t.num[0].num < 0) ? `(${qPolyToHTML(t.num)})` : qPolyToHTML(t.num);
+            const multHtml = multFactors.length === 0 && multCoeff.isOne() ? "" : qFactoredToHTML(multFactored);
+            pieces.push({ sign: t.sign, raw: multHtml ? `${numHtml}·${multHtml}` : numHtml, expanded: termPoly });
+          }
+          return { pieces, sumPoly };
+        };
+
+        const lRes = buildSideAfterLCM(leftTerms);
+        const rRes = buildSideAfterLCM(rightTerms);
+
+        const renderPieces = (pieces) => pieces.map((pc, i) => {
+          const pre = i === 0 ? (pc.sign < 0 ? "−" : "") : (pc.sign < 0 ? " − " : " + ");
+          return pre + pc.raw;
+        }).join("");
+
+        steps.push({
+          num: stepNum++,
+          title: "כפל במכנה המשותף וצמצום שברים",
+          desc: "לאחר הכפלת כל איבר בגורמים החסרים לו, השברים מצטמצמים ומתקבלת משוואה ללא מכנים:",
+          math: `${renderPieces(lRes.pieces)} = ${renderPieces(rRes.pieces)}`
+        });
+
+        const renderExpandedList = (pieces) => pieces.map((pc, i) => {
+          const h = qPolyToHTML(pc.expanded);
+          if (i === 0) return h;
+          return h.startsWith("−") ? ` − ${h.slice(1)}` : ` + ${h}`;
+        }).join("");
+
+        steps.push({
+          num: stepNum++,
+          title: "פתיחת סוגריים (כפל וכינוס ראשוני)",
+          desc: "פותחים את כל הסוגריים בכל אגף בנפרד לפני העברת אגפים:",
+          math: `${renderExpandedList(lRes.pieces)} = ${renderExpandedList(rRes.pieces)}`
+        });
+
+        polyLeft = lRes.sumPoly;
+        polyRight = rRes.sumPoly;
+      } else {
+        const hadParens = qHasParensToExpand(leftAst) || qHasParensToExpand(rightAst);
+        polyLeft = qAstToPoly(leftAst);
+        polyRight = qAstToPoly(rightAst);
+        if (hadParens) {
+          steps.push({
+            num: stepNum++,
+            title: "פתיחת סוגריים וכינוס איברים דומים",
+            desc: "פותחים סוגריים ומכנסים איברים דומים בכל אגף בנפרד לפני העברת אגפים:",
+            math: `${qPolyToHTML(polyLeft)} = ${qPolyToHTML(polyRight)}`
+          });
+        }
+      }
+
+      if (hasVarDenom) {
+        steps.push({
+          num: stepNum++,
+          title: "כינוס איברים דומים בכל אגף",
+          desc: "מאחדים את המקדמים של x², של x ושל המספרים החופשיים בכל אגף:",
+          math: `${qPolyToHTML(polyLeft)} = ${qPolyToHTML(polyRight)}`
+        });
+      }
+
+      // Move terms to one side
+      let canonUnreduced = qPolySub(polyLeft, polyRight);
+      const deg = qPolyDeg(canonUnreduced);
+      if (deg > 0 && canonUnreduced[deg].num < 0) {
+        canonUnreduced = qPolyScale(canonUnreduced, -1);
+      }
+
+      let canon = [...canonUnreduced];
+      let denLcm = 1;
+      for (const c of canon) denLcm = qLcmInt(denLcm, c.den);
+      if (denLcm > 1) canon = qPolyScale(canon, denLcm);
+      const gAll = qPolyGcdContent(canon);
+      const needsReduction = (gAll > 1 && deg > 0) || denLcm > 1;
+
+      steps.push({
+        num: stepNum++,
+        title: "העברת אגפים וסידור לצורה קנונית",
+        desc: "מעבירים את כל האיברים לאגף אחד:",
+        math: `${qPolyToHTML(canonUnreduced)} = 0`
+      });
+
+      if (needsReduction) {
+        canon = qPolyScale(canon, new QRational(1, gAll));
+        const opDesc = denLcm > 1 && gAll > 1
+          ? `כופלים ב־${denLcm} ומחלקים ב־${gAll} כדי לקבל מקדמים שלמים ומצומצמים:`
+          : (denLcm > 1 ? `כופלים את המשוואה ב־${denLcm} כדי להיפטר משברים במקדמים:` : `מחלקים את שני אגפי המשוואה ב־${gAll} כדי לצמצם מקדמים:`);
+        steps.push({
+          num: stepNum++,
+          title: "צמצום מקדמים",
+          desc: opDesc,
+          math: `${qPolyToHTML(canon)} = 0`
+        });
+      }
+
+      const aR = canon[2] || new QRational(0);
+      const bR = canon[1] || new QRational(0);
+      const cR = canon[0] || new QRational(0);
+      const aNum = aR.toNumber(), bNum = bR.toNumber(), cNum = cR.toNumber();
+
+      let solutions = [];
+      let discVal = null;
+      let statusText = "";
+
+      if (qPolyDeg(canon) === 0) {
+        if (cR.isZero()) statusText = "פסוק אמת — אינסוף פתרונות (למעט תחום ההצבה)";
+        else statusText = "פסוק שקר — אין פתרון למשוואה";
+      } else if (qPolyDeg(canon) === 1) {
+        const xSol = cR.neg().div(bR);
+        const valid = !forbiddenRoots.some(f => f.eq(xSol));
+        solutions.push({ val: xSol, html: xSol.toHTML(), plain: xSol.toPlain(), isValid: valid });
+        steps.push({
+          num: stepNum++,
+          title: "פתרון משוואה ממעלה ראשונה",
+          desc: "מבודדים את <bdi dir=\"ltr\">x</bdi>:",
+          math: `<i>x</i> = ${qFracHTML(cR.neg().toHTML(), bR.toHTML())} = ${xSol.toHTML()}`
+        });
+      } else if (qPolyDeg(canon) === 2) {
+        const disc = bR.mul(bR).sub(aR.mul(cR).mul(4));
+        discVal = disc.toNumber();
+
+        steps.push({
+          num: stepNum++,
+          title: "חישוב דיסקרימיננטה (Δ) ונוסחת השורשים",
+          desc: `נציב את המקדמים <bdi dir="ltr"><b>a = ${aR.toHTML()}</b>, <b>b = ${bR.toHTML()}</b>, <b>c = ${cR.toHTML()}</b></bdi>:`,
+          math: `Δ = (${bR.toHTML()})² − 4·(${aR.toHTML()})·(${cR.toHTML()}) = ${disc.toHTML()}`
+        });
+
+        if (disc.num < 0) {
+          statusText = "אין פתרון ממשי למשוואה (Δ < 0)";
+        } else if (disc.isZero()) {
+          const x1 = bR.neg().div(aR.mul(2));
+          const valid = !forbiddenRoots.some(f => f.eq(x1));
+          solutions.push({ val: x1, html: x1.toHTML(), plain: x1.toPlain(), isValid: valid });
+          steps.push({
+            num: stepNum++,
+            title: "פתרון יחיד",
+            desc: `כיוון ש־<bdi dir="ltr">Δ = 0</bdi>, יש פתרון אחד:`,
+            math: `<i>x</i> = ${qFracHTML(bR.neg().toHTML(), aR.mul(2).toHTML())} = ${x1.toHTML()}`
+          });
+        } else {
+          const dIsSq = disc.num >= 0 && qIsPerfectSquare(disc.num) && qIsPerfectSquare(disc.den);
+          if (dIsSq) {
+            const sq = new QRational(Math.round(Math.sqrt(disc.num)), Math.round(Math.sqrt(disc.den)));
+            const x1 = bR.neg().add(sq).div(aR.mul(2));
+            const x2 = bR.neg().sub(sq).div(aR.mul(2));
+            solutions.push({ val: x1, html: x1.toHTML(), plain: x1.toPlain(), isValid: !forbiddenRoots.some(f => f.eq(x1)) });
+            solutions.push({ val: x2, html: x2.toHTML(), plain: x2.toPlain(), isValid: !forbiddenRoots.some(f => f.eq(x2)) });
+            steps.push({
+              num: stepNum++,
+              title: "הצבה בנוסחת השורשים",
+              desc: `<bdi dir="ltr">√${disc.toHTML()} = ${sq.toHTML()}</bdi>, ולכן:`,
+              math: `<i>x</i><sub>1,2</sub> = ${qFracHTML(`${bR.neg().toHTML()} ± ${sq.toHTML()}`, aR.mul(2).toHTML())} &nbsp;→&nbsp; <i>x</i><sub>1</sub> = ${x1.toHTML()}, &nbsp; <i>x</i><sub>2</sub> = ${x2.toHTML()}`
+            });
+          } else {
+            const sqD = Math.sqrt(disc.toNumber());
+            const n1 = (-bNum + sqD) / (2 * aNum);
+            const n2 = (-bNum - sqD) / (2 * aNum);
+            const v1 = !forbiddenRoots.some(f => Math.abs(f.toNumber() - n1) < 1e-7);
+            const v2 = !forbiddenRoots.some(f => Math.abs(f.toNumber() - n2) < 1e-7);
+            solutions.push({ val: n1, html: `≈ ${fmt(n1)}`, plain: fmt(n1), isValid: v1 });
+            solutions.push({ val: n2, html: `≈ ${fmt(n2)}`, plain: fmt(n2), isValid: v2 });
+            steps.push({
+              num: stepNum++,
+              title: "הצבה בנוסחת השורשים",
+              desc: "הדיסקרימיננטה אינה ריבוע שלם, לכן נכתוב את השורש בצורה מדויקת ומקורבת:",
+              math: `<i>x</i><sub>1,2</sub> = ${qFracHTML(`${bR.neg().toHTML()} ± ${qSqrtHTML(disc.toHTML())}`, aR.mul(2).toHTML())} &nbsp;→&nbsp; <i>x</i><sub>1</sub> ≈ ${fmt(n1)}, &nbsp; <i>x</i><sub>2</sub> ≈ ${fmt(n2)}`
+            });
+          }
+        }
+      } else {
+        throw new Error("המנוע מיועד למשוואות ממעלה שנייה לכל היותר לאחר הצמצום.");
+      }
+
+      if (hasVarDenom && solutions.length > 0) {
+        const checks = solutions.map((sol, idx) =>
+          sol.isValid
+            ? `<span class="quad-status-ok"><bdi dir="ltr">x<sub>${idx + 1}</sub> = ${sol.html}</bdi> ✓ (בתחום)</span>`
+            : `<span class="quad-status-bad"><bdi dir="ltr">x<sub>${idx + 1}</sub> = ${sol.html}</bdi> ✗ (נפסל ע"י תחום ההצבה)</span>`
+        ).join(" &nbsp;|&nbsp; ");
+        steps.push({
+          num: stepNum++,
+          title: "בדיקה מול תחום ההצבה",
+          desc: "בודקים שאף פתרון אינו מאפס את המכנה:",
+          math: checks,
+          rtlChip: true
+        });
+      }
+
+      return {
+        steps,
+        solutions,
+        forbiddenRoots,
+        statusText,
+        a: aR, b: bR, c: cR,
+        aNum, bNum, cNum,
+        deg: qPolyDeg(canon),
+        discVal,
+        canonHTML: qPolyToHTML(canon)
+      };
+    }
+
+    const quadErrorEl = document.getElementById("quad-error");
+    const quadOutEl = document.getElementById("quad-output-area");
+    function setQuadError(msg) {
+      if (!msg) { quadErrorEl.textContent = ""; quadErrorEl.classList.add("hidden"); }
+      else { quadErrorEl.textContent = msg; quadErrorEl.classList.remove("hidden"); }
+    }
+
+    let lastQuadResult = null;
+
+    function renderQuadOutput() {
+      if (!lastQuadResult) return;
+      const r = lastQuadResult;
+      const validSols = r.solutions.filter(s => s.isValid);
+
+      let html = r.steps.map(st => `
+        <details class="quad-step-card" open>
+          <summary>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="quad-badge-num">${st.num}</span>
+              <span>${st.title}</span>
+            </span>
+          </summary>
+          <div class="quad-step-body">
+            <div>${st.desc}</div>
+            <div class="${st.rtlChip ? "quad-math-chip-rtl" : "quad-math-chip"}">${st.math}</div>
+          </div>
+        </details>
+      `).join("");
+
+      let finalText = "";
+      let finalRtl = false;
+      if (r.statusText) { finalText = r.statusText; finalRtl = true; }
+      else if (validSols.length === 0) { finalText = "אין פתרון — כל הפתרונות נפסלו ע\"י תחום ההצבה"; finalRtl = true; }
+      else finalText = validSols.map((s, i) => `<i>x</i><sub>${i + 1}</sub> = ${s.html}`).join(", &nbsp;&nbsp;");
+
+      html += `
+        <div class="quad-final-box">
+          <div class="quad-final-title">פתרון סופי:</div>
+          <div class="${finalRtl ? "quad-math-chip-rtl" : "quad-math-chip"}" style="border-color:#86efac;background:#fff;">${finalText}</div>
+          ${r.deg === 2 ? `<div style="margin-top:10px;"><button type="button" class="primary-btn" id="btn-send-to-graph">הצג פרבולה בגרף (עבור לטאב חקר פרבולה)</button></div>` : ""}
+        </div>
+      `;
+      quadOutEl.innerHTML = html;
+
+      const sendBtn = document.getElementById("btn-send-to-graph");
+      if (sendBtn) {
+        sendBtn.onclick = () => {
+          state.a = Math.max(-15, Math.min(15, Number(r.aNum.toFixed(2))));
+          state.b = Math.max(-15, Math.min(15, Number(r.bNum.toFixed(2))));
+          state.c = Math.max(-15, Math.min(15, Number(r.cNum.toFixed(2))));
+          switchTab("explore");
+        };
+      }
+    }
+
+    const quadEditor = createMathEditor(document.getElementById("quad-math-editor"), () => setQuadError(""));
+    quadEditor.setExpr("(1-x)/(4-25x^2)+7/(25x^2+20x+4)=1/(5x+2)");
+
+    function runQuadSolver() {
+      const sCheck = validateSeqStructure(quadEditor.root);
+      if (!sCheck.ok) {
+        setQuadError(sCheck.error);
+        return;
+      }
+      try {
+        setQuadError("");
+        lastQuadResult = solveQuadraticEquation(quadEditor.getRaw(), quadEditor.getDisplayHTML());
+        renderQuadOutput();
+      } catch (err) {
+        setQuadError(err.message || "שגיאה בפענוח המשוואה");
+      }
+    }
+
+    document.getElementById("btn-solve-quad").onclick = runQuadSolver;
+    buildCalcPad(document.getElementById("quad-calc-pad"), () => quadEditor, runQuadSolver);
+
+    document.querySelectorAll(".quad-ex-btn").forEach(btn => {
+      btn.onclick = () => {
+        quadEditor.setExpr(btn.dataset.qex);
+        runQuadSolver();
+      };
+    });
+
+    // Init
     renderEqList();
     updateExploreUI();
+    runQuadSolver();
     resize();
   </script>
 </body>
