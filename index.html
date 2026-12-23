@@ -18,6 +18,7 @@
       --card: #ffffff;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+      --primary-dark: #1e3a8a;
       --accent: #7c3aed;
       --text: #0f172a;
       --muted: #64748b;
@@ -75,16 +76,35 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: 400px 1fr;
       gap: 16px;
       padding: 16px;
       max-width: 1500px;
       width: 100%;
       margin: 0 auto;
     }
+    .panel-toggle-btn {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     @media (max-width: 960px) {
       main { grid-template-columns: 1fr; }
       .panel { max-height: none; }
+      .panel-toggle-btn { display: flex; }
+      .panel.collapsed { padding: 10px 12px; }
+      .panel.collapsed .panel-body { display: none; }
+      .panel:not(.collapsed) .panel-toggle-btn { margin-bottom: 12px; }
       .canvas-card { min-height: 380px; }
     }
     .panel {
@@ -161,7 +181,7 @@
       margin-bottom: 12px;
     }
     .slider-group {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       background: #f8fafc;
       padding: 10px 12px;
       border-radius: 10px;
@@ -198,7 +218,7 @@
     }
     .pill-btn {
       flex: 1;
-      min-width: 90px;
+      min-width: 72px;
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text);
@@ -241,20 +261,165 @@
     }
     .info-card strong { display: block; color: var(--muted); font-size: 0.76rem; margin-bottom: 3px; }
     .info-card span { direction: ltr; display: inline-block; font-weight: 700; color: var(--text); }
-    .eq-input-row {
+
+    /* ===== WYSIWYG Math Editor ===== */
+    .math-editor-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      align-items: stretch;
+      margin-bottom: 8px;
     }
-    .eq-input {
+    .math-editor {
       flex: 1;
       direction: ltr;
-      text-align: left;
+      min-height: 56px;
       padding: 10px 12px;
-      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 1.25rem;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      cursor: text;
+      outline: none;
+      line-height: 1.2;
+      gap: 1px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      overflow-x: auto;
+    }
+    .math-editor:focus,
+    .math-editor.focused {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .math-seq {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      min-height: 1.15em;
+      vertical-align: middle;
+    }
+    .math-tok {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 1px;
+      user-select: none;
+      white-space: pre;
+      cursor: text;
+    }
+    .math-tok.op { padding: 0 3px; color: #0369a1; }
+    .math-tok.var { font-style: italic; color: #1e3a8a; font-weight: 600; }
+    .math-placeholder {
+      color: #94a3b8;
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+      font-style: normal;
+      pointer-events: none;
+      margin-left: 4px;
+    }
+    .math-slot-empty {
+      display: inline-block;
+      min-width: 14px;
+      min-height: 18px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 3px;
+      background: #f8fafc;
+      margin: 0 1px;
+    }
+    .math-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.2em;
+      background: var(--primary);
+      vertical-align: middle;
+      margin: 0 -1px;
+      animation: caretBlink 1s steps(1) infinite;
+      pointer-events: none;
+    }
+    @keyframes caretBlink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+    .m-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.85em;
+      line-height: 1.05;
+    }
+    .m-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px 2px 4px;
+      border-bottom: 1.8px solid currentColor;
+      min-width: 18px;
+    }
+    .m-den {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px 0 4px;
+      min-width: 18px;
+    }
+    .m-sup {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72em;
+      vertical-align: 0.55em;
+      line-height: 1;
+      margin-left: 0;
+      margin-right: 1px;
+    }
+    .m-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .m-rad {
+      display: inline-flex;
+      align-items: center;
+      font-size: 1.15em;
+      line-height: 1;
+      padding-right: 1px;
+      user-select: none;
+    }
+    .m-radicand {
+      display: inline-flex;
+      align-items: center;
+      border-top: 1.8px solid currentColor;
+      padding: 1px 4px 0 2px;
+      min-width: 16px;
+    }
+
+    .eq-error {
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
       border-radius: 8px;
-      font-size: 1rem;
-      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .edit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 8px;
     }
     .primary-btn {
       background: var(--primary);
@@ -266,8 +431,22 @@
       cursor: pointer;
       font-size: 0.92rem;
       transition: background 0.15s;
+      white-space: nowrap;
     }
     .primary-btn:hover { background: var(--primary-hover); }
+    .secondary-btn {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
+    .secondary-btn:hover { background: #e2e8f0; }
+
     .calc-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -285,11 +464,30 @@
       cursor: pointer;
       color: var(--text);
       touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .calc-btn:hover { background: #e2e8f0; }
     .calc-btn.var { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
     .calc-btn.op { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .calc-btn.nav { background: #f1f5f9; color: #334155; border-color: #cbd5e1; font-size: 1.05rem; }
     .calc-btn.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .calc-btn .btn-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.65rem;
+      line-height: 1;
+    }
+    .calc-btn .btn-frac span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .calc-btn .btn-frac span:last-child {
+      padding: 1px 3px 0;
+    }
+
     .eq-list {
       display: flex;
       flex-direction: column;
@@ -303,10 +501,89 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
-      gap: 8px;
+      gap: 6px;
+    }
+    .eq-item.editing {
+      border-color: var(--primary);
+      background: #eff6ff;
     }
     .eq-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-    .eq-text { direction: ltr; font-family: ui-monospace, monospace; font-weight: 700; flex: 1; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; }
+    .eq-text {
+      direction: ltr;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-weight: 700;
+      flex: 1;
+      font-size: 1.02rem;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      min-height: 26px;
+    }
+
+    /* Foldable sections in Intersect tab */
+    details.fold-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    details.fold-card summary::-webkit-details-marker { display: none; }
+    details.fold-card summary::after {
+      content: "▼";
+      font-size: 0.72rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    details.fold-card[open] summary::after { transform: rotate(180deg); }
+    .fold-summary-badge {
+      direction: ltr;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: #1e3a8a;
+      margin-right: auto;
+      margin-left: 8px;
+    }
+    .fold-body {
+      padding: 10px 12px 12px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+
+    .sol-btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sol-btn-group button {
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      white-space: normal;
+    }
+    .sol-btn-group button.active-sol {
+      outline: 2px solid #16a34a;
+      outline-offset: 1px;
+    }
     .solution-box {
       margin-top: 12px;
       background: #f0fdf4;
@@ -314,14 +591,62 @@
       border-radius: 10px;
       padding: 12px;
       font-size: 0.9rem;
-      line-height: 1.65;
+      line-height: 1.7;
       display: none;
     }
     .solution-box.open { display: block; animation: fadeIn 0.25s ease; }
-    .math-ltr { direction: ltr; display: inline-block; font-family: ui-monospace, monospace; font-weight: 700; background: #ffffff; padding: 1px 5px; border-radius: 4px; border: 1px solid #dcfce7; }
+    .math-ltr {
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-weight: 700;
+      background: #ffffff;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid #dcfce7;
+      margin: 2px 0;
+    }
+    .sol-step { margin-bottom: 8px; }
+    .sol-step:last-child { margin-bottom: 0; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .hidden { display: none !important; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    /* Modal for manual calculator editing in Intersect tab */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.05rem; color: #1e293b; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .modal-actions button { flex: 1; }
   </style>
 </head>
 <body>
@@ -338,106 +663,122 @@
   </header>
 
   <main>
-    <section class="panel">
-      <!-- Tab 1: Explore -->
-      <div id="tab-explore">
-        <h2 class="section-title">חקר פונקציה ריבועית</h2>
-        <div class="btn-row">
-          <button class="pill-btn active" data-form="standard">קנונית</button>
-          <button class="pill-btn" data-form="vertex">קודקודית</button>
-          <button class="pill-btn" data-form="factored">מכפלה</button>
-        </div>
-        <div class="formula-box" id="explore-formula">y = x² - 2x - 3</div>
+    <section class="panel" id="control-panel">
+      <button type="button" class="panel-toggle-btn" id="btn-toggle-panel" aria-expanded="true">
+        <span id="panel-toggle-text">כווץ בקרות</span>
+        <span id="panel-toggle-icon">▲</span>
+      </button>
+      <div class="panel-body">
+        <!-- Tab 1: Explore -->
+        <div id="tab-explore">
+          <h2 class="section-title">חקר פונקציה ריבועית</h2>
+          <div class="btn-row">
+            <button class="pill-btn active" data-form="standard">קנונית</button>
+            <button class="pill-btn" data-form="vertex">קודקודית</button>
+            <button class="pill-btn" data-form="factored">מכפלה</button>
+          </div>
+          <div class="formula-box" id="explore-formula">y = x² - 2x - 3</div>
 
-        <div class="slider-group">
-          <div class="slider-label"><span>פרמטר a</span><span class="slider-val" id="val-a">1</span></div>
-          <input type="range" id="slider-a" min="-15" max="15" step="0.5" value="1" />
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>פרמטר b</span><span class="slider-val" id="val-b">-2</span></div>
-          <input type="range" id="slider-b" min="-15" max="15" step="0.5" value="-2" />
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>פרמטר c</span><span class="slider-val" id="val-c">-3</span></div>
-          <input type="range" id="slider-c" min="-15" max="15" step="0.5" value="-3" />
-        </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>פרמטר a</span><span class="slider-val" id="val-a">1</span></div>
+            <input type="range" id="slider-a" min="-15" max="15" step="0.5" value="1" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>פרמטר b</span><span class="slider-val" id="val-b">-2</span></div>
+            <input type="range" id="slider-b" min="-15" max="15" step="0.5" value="-2" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>פרמטר c</span><span class="slider-val" id="val-c">-3</span></div>
+            <input type="range" id="slider-c" min="-15" max="15" step="0.5" value="-3" />
+          </div>
 
-        <div class="toggle-list">
-          <label class="toggle-item"><input type="checkbox" id="chk-points" checked /> הצג נקודות מפתח וציר סימטריה</label>
-          <label class="toggle-item"><input type="checkbox" id="chk-posneg" /> צבע חיוביות (ירוק) ושליליות (אדום)</label>
-          <label class="toggle-item"><input type="checkbox" id="chk-incdec" /> צבע עלייה (כחול) וירידה (כתום)</label>
-        </div>
+          <div class="toggle-list">
+            <label class="toggle-item"><input type="checkbox" id="chk-points" checked /> הצג נקודות מפתח וציר סימטריה</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-posneg" /> צבע חיוביות (ירוק) ושליליות (אדום)</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-incdec" /> צבע עלייה (כחול) וירידה (כתום)</label>
+          </div>
 
-        <div class="info-grid">
-          <div class="info-card"><strong>קודקוד</strong><span id="info-vertex">(1, -4)</span></div>
-          <div class="info-card"><strong>ציר סימטריה</strong><span id="info-axis">x = 1</span></div>
-          <div class="info-card"><strong>חיתוך עם ציר y</strong><span id="info-yint">(0, -3)</span></div>
-          <div class="info-card"><strong>חיתוך עם ציר x</strong><span id="info-xint">(-1, 0), (3, 0)</span></div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Free -->
-      <div id="tab-free" class="hidden">
-        <h2 class="section-title">שרטוט חופשי + מחשבון</h2>
-        <div class="eq-input-row">
-          <input type="text" id="free-input" class="eq-input" placeholder="לדוגמה: y = x^2 - 4" value="y = x^2 - 4" />
-          <button class="primary-btn" id="btn-add-eq">הוסף</button>
+          <div class="info-grid">
+            <div class="info-card"><strong>קודקוד</strong><span id="info-vertex">(1, -4)</span></div>
+            <div class="info-card"><strong>ציר סימטריה</strong><span id="info-axis">x = 1</span></div>
+            <div class="info-card"><strong>חיתוך עם ציר y</strong><span id="info-yint">(0, -3)</span></div>
+            <div class="info-card"><strong>חיתוך עם ציר x</strong><span id="info-xint">(-1, 0), (3, 0)</span></div>
+          </div>
         </div>
 
-        <div class="calc-grid" id="calc-pad">
-          <button class="calc-btn" data-ins="7">7</button>
-          <button class="calc-btn" data-ins="8">8</button>
-          <button class="calc-btn" data-ins="9">9</button>
-          <button class="calc-btn op" data-ins="/">÷</button>
-          <button class="calc-btn danger" data-act="back">⌫</button>
+        <!-- Tab 2: Free -->
+        <div id="tab-free" class="hidden">
+          <h2 class="section-title">שרטוט חופשי + מחשבון</h2>
+          <div id="free-edit-banner" class="edit-banner hidden">
+            <span>עריכת משוואה קיימת</span>
+            <button type="button" class="secondary-btn" id="btn-cancel-edit" style="padding:3px 8px;font-size:0.78rem;">ביטול</button>
+          </div>
+          <div class="math-editor-row">
+            <div id="free-math-editor" class="math-editor" tabindex="0" role="textbox" aria-label="עורך נוסחה מתמטי"></div>
+            <button type="button" class="primary-btn" id="btn-add-eq">הוסף</button>
+          </div>
+          <div id="free-error" class="eq-error hidden" role="alert"></div>
 
-          <button class="calc-btn" data-ins="4">4</button>
-          <button class="calc-btn" data-ins="5">5</button>
-          <button class="calc-btn" data-ins="6">6</button>
-          <button class="calc-btn op" data-ins="*">×</button>
-          <button class="calc-btn danger" data-act="clear">C</button>
+          <div class="calc-grid" id="calc-pad"></div>
 
-          <button class="calc-btn" data-ins="1">1</button>
-          <button class="calc-btn" data-ins="2">2</button>
-          <button class="calc-btn" data-ins="3">3</button>
-          <button class="calc-btn op" data-ins="-">−</button>
-          <button class="calc-btn var" data-ins="^">^</button>
-
-          <button class="calc-btn" data-ins="0">0</button>
-          <button class="calc-btn" data-ins=".">.</button>
-          <button class="calc-btn op" data-ins="=">=</button>
-          <button class="calc-btn op" data-ins="+">+</button>
-          <button class="calc-btn var" data-ins="^2">x²</button>
-
-          <button class="calc-btn var" data-ins="x">x</button>
-          <button class="calc-btn var" data-ins="y">y</button>
-          <button class="calc-btn op" data-ins="(">(</button>
-          <button class="calc-btn op" data-ins=")">)</button>
-          <button class="calc-btn var" data-ins="sqrt(">√(</button>
+          <div class="eq-list" id="eq-list"></div>
+          <p class="hint">טיפ: לחץ בכל מקום בנוסחה או השתמש בחצים <code>←</code> <code>→</code> כדי לערוך באמצע הביטוי. אפשר לכתוב גם עם מקלדת.</p>
         </div>
 
-        <div class="eq-list" id="eq-list"></div>
-        <p class="hint">טיפ: אפשר להקליד גם <code>y = 2x + 1</code>, <code>y = sqrt(x)</code> או <code>x^2 - 5</code>.</p>
-      </div>
+        <!-- Tab 3: Intersect -->
+        <div id="tab-intersect" class="hidden">
+          <h2 class="section-title">חיתוך פרבולה וישר</h2>
+          <div class="formula-box" id="int-summary">
+            y = x² - 2x - 3<br/>y = x + 1
+          </div>
 
-      <!-- Tab 3: Intersect -->
-      <div id="tab-intersect" class="hidden">
-        <h2 class="section-title">חיתוך פרבולה וישר</h2>
-        <div class="formula-box" id="int-summary">
-          y = ax² + bx + c<br/>y = mx + n
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>שיפוע הישר (m)</span><span class="slider-val" id="val-m">1</span></div>
-          <input type="range" id="slider-m" min="-10" max="10" step="0.5" value="1" />
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>חיתוך הישר עם ציר y (n)</span><span class="slider-val" id="val-n">1</span></div>
-          <input type="range" id="slider-n" min="-15" max="15" step="0.5" value="1" />
-        </div>
-        <p class="hint">הפרבולה נלקחת מהפרמטרים שבטאב "חקר פרבולה" (ניתן לשנות אותם שם).</p>
+          <details class="fold-card" id="fold-parabola" open>
+            <summary>
+              <span>פרבולה (a, b, c)</span>
+              <span class="fold-summary-badge" id="badge-parabola">x² - 2x - 3</span>
+            </summary>
+            <div class="fold-body">
+              <div class="slider-group">
+                <div class="slider-label"><span>פרמטר a</span><span class="slider-val" id="val-int-a">1</span></div>
+                <input type="range" id="slider-int-a" min="-15" max="15" step="0.5" value="1" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label"><span>פרמטר b</span><span class="slider-val" id="val-int-b">-2</span></div>
+                <input type="range" id="slider-int-b" min="-15" max="15" step="0.5" value="-2" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label"><span>פרמטר c</span><span class="slider-val" id="val-int-c">-3</span></div>
+                <input type="range" id="slider-int-c" min="-15" max="15" step="0.5" value="-3" />
+              </div>
+              <button type="button" class="secondary-btn" id="btn-manual-parabola" style="width:100%;">כתיבה ידנית לפרבולה</button>
+              <p class="hint" style="margin-bottom:0;">מסונכרן אוטומטית עם טאב "חקר פרבולה".</p>
+            </div>
+          </details>
 
-        <button class="primary-btn" id="btn-show-sol" style="width:100%; margin-top:8px;">הראה דרך פתרון</button>
-        <div class="solution-box" id="solution-box"></div>
+          <details class="fold-card" id="fold-line" open>
+            <summary>
+              <span>ישר (m, n)</span>
+              <span class="fold-summary-badge" id="badge-line">x + 1</span>
+            </summary>
+            <div class="fold-body">
+              <div class="slider-group">
+                <div class="slider-label"><span>שיפוע הישר (m)</span><span class="slider-val" id="val-m">1</span></div>
+                <input type="range" id="slider-m" min="-10" max="10" step="0.5" value="1" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label"><span>חיתוך עם ציר y (n)</span><span class="slider-val" id="val-n">1</span></div>
+                <input type="range" id="slider-n" min="-15" max="15" step="0.5" value="1" />
+              </div>
+              <button type="button" class="secondary-btn" id="btn-manual-line" style="width:100%;">כתיבה ידנית לישר</button>
+            </div>
+          </details>
+
+          <div class="sol-btn-group">
+            <button type="button" class="primary-btn" id="btn-sol-disc">פתרון דיסקרימיננטה</button>
+            <button type="button" class="primary-btn" id="btn-sol-points" style="background:#0f766e;">פתרון נקודות על הישר</button>
+          </div>
+          <div class="solution-box" id="solution-box"></div>
+        </div>
       </div>
     </section>
 
@@ -451,6 +792,23 @@
     </section>
   </main>
 
+  <!-- Manual Math Input Modal for Intersect Tab -->
+  <div id="manual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="manual-modal-title">כתיבה ידנית</h3>
+        <button type="button" class="secondary-btn" id="btn-close-modal" style="padding:4px 9px;">✕</button>
+      </div>
+      <div id="modal-math-editor" class="math-editor" tabindex="0" role="textbox" aria-label="עורך נוסחה מתמטי" style="margin-bottom:8px;"></div>
+      <div id="modal-error" class="eq-error hidden" role="alert"></div>
+      <div class="calc-grid" id="modal-calc-pad"></div>
+      <div class="modal-actions">
+        <button type="button" class="primary-btn" id="btn-apply-modal">שמור ועדכן גרף</button>
+        <button type="button" class="secondary-btn" id="btn-cancel-modal">ביטול</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const canvas = document.getElementById("graph");
     const ctx = canvas.getContext("2d");
@@ -463,6 +821,8 @@
       showPoints: true,
       showPosNeg: false,
       showIncDec: false,
+      solMode: null, // 'disc' | 'points' | null
+      editingFreeIdx: null,
       freeEqs: [
         { expr: "y = x^2 - 4", color: "#2563eb", visible: true },
         { expr: "y = 2*x + 1", color: "#dc2626", visible: true }
@@ -476,6 +836,573 @@
 
     const palette = ["#2563eb", "#dc2626", "#16a34a", "#7c3aed", "#d97706", "#0891b2"];
 
+    /* =========================================================================
+       WYSIWYG Math AST Editor (No raw text input)
+       Node types:
+         { type: 'tok', val: string }
+         { type: 'frac', num: Seq, den: Seq }
+         { type: 'pow', exp: Seq }
+         { type: 'sqrt', inner: Seq }
+       Path: array of { idx: number, slot: 'num'|'den'|'exp'|'inner' }
+       ========================================================================= */
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getListAtPath(root, path) {
+      let cur = root;
+      for (const step of path) {
+        const node = cur[step.idx];
+        if (!node || !Array.isArray(node[step.slot])) return root;
+        cur = node[step.slot];
+      }
+      return cur;
+    }
+
+    function pathKey(path) {
+      return path.map(s => `${s.idx}.${s.slot}`).join("|");
+    }
+
+    function parsePathKey(key) {
+      if (!key) return [];
+      return key.split("|").map(part => {
+        const [idxStr, slot] = part.split(".");
+        return { idx: Number(idxStr), slot };
+      });
+    }
+
+    function samePath(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].idx !== b[i].idx || a[i].slot !== b[i].slot) return false;
+      }
+      return true;
+    }
+
+    function cloneSeq(seq) {
+      return JSON.parse(JSON.stringify(seq));
+    }
+
+    function exprToSeq(raw) {
+      const s = String(raw || "")
+        .replace(/\s+/g, "")
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/sqrt\(/gi, "√(");
+      let i = 0;
+
+      function parseSequence(stopAtCloseParen) {
+        const seq = [];
+        while (i < s.length) {
+          const ch = s[i];
+          if (stopAtCloseParen && ch === ")") {
+            i++;
+            break;
+          }
+          if (ch === "√" && s[i + 1] === "(") {
+            i += 2;
+            const inner = parseSequence(true);
+            seq.push({ type: "sqrt", inner });
+            continue;
+          }
+          if (ch === "^") {
+            i++;
+            if (s[i] === "(") {
+              i++;
+              seq.push({ type: "pow", exp: parseSequence(true) });
+            } else {
+              const exp = [];
+              while (i < s.length && /[0-9.a-z]/i.test(s[i])) {
+                exp.push({ type: "tok", val: s[i] });
+                i++;
+              }
+              seq.push({ type: "pow", exp });
+            }
+            continue;
+          }
+          if (ch === "/") {
+            i++;
+            // Pull simple preceding numerator (number/x/y or parenthesized group)
+            const num = [];
+            if (seq.length > 0) {
+              const last = seq[seq.length - 1];
+              if (last.type === "tok" && last.val === ")") {
+                let depth = 0;
+                while (seq.length > 0) {
+                  const t = seq.pop();
+                  num.unshift(t);
+                  if (t.type === "tok" && t.val === ")") depth++;
+                  else if (t.type === "tok" && t.val === "(") {
+                    depth--;
+                    if (depth === 0) break;
+                  }
+                }
+                if (num.length >= 2 && num[0].type === "tok" && num[0].val === "(" && num[num.length - 1].type === "tok" && num[num.length - 1].val === ")") {
+                  num.shift(); num.pop();
+                }
+              } else {
+                while (seq.length > 0) {
+                  const prev = seq[seq.length - 1];
+                  if (prev.type === "tok" && /[0-9.a-z]/i.test(prev.val)) num.unshift(seq.pop());
+                  else if (prev.type === "pow" || prev.type === "sqrt") num.unshift(seq.pop());
+                  else break;
+                }
+              }
+            }
+            const den = [];
+            if (s[i] === "(") {
+              i++;
+              den.push(...parseSequence(true));
+            } else {
+              while (i < s.length && /[0-9.a-z]/i.test(s[i])) {
+                den.push({ type: "tok", val: s[i] });
+                i++;
+              }
+              if (s[i] === "^") {
+                i++;
+                const exp = [];
+                if (s[i] === "(") { i++; exp.push(...parseSequence(true)); }
+                else {
+                  while (i < s.length && /[0-9.a-z]/i.test(s[i])) { exp.push({ type: "tok", val: s[i] }); i++; }
+                }
+                den.push({ type: "pow", exp });
+              }
+            }
+            seq.push({ type: "frac", num, den });
+            continue;
+          }
+          seq.push({ type: "tok", val: ch });
+          i++;
+        }
+        return seq;
+      }
+
+      return parseSequence(false);
+    }
+
+    function seqToRaw(seq) {
+      let out = "";
+      for (let i = 0; i < seq.length; i++) {
+        const n = seq[i];
+        if (n.type === "tok") {
+          out += n.val;
+        } else if (n.type === "frac") {
+          const numStr = seqToRaw(n.num);
+          const denStr = seqToRaw(n.den);
+          out += `(${numStr})/(${denStr})`;
+        } else if (n.type === "pow") {
+          const expStr = seqToRaw(n.exp);
+          out += `^(${expStr})`;
+        } else if (n.type === "sqrt") {
+          const inStr = seqToRaw(n.inner);
+          out += `sqrt(${inStr})`;
+        }
+      }
+      return out;
+    }
+
+    function seqToPrettyString(seq) {
+      let out = "";
+      for (let i = 0; i < seq.length; i++) {
+        const n = seq[i];
+        if (n.type === "tok") {
+          if (n.val === "*") out += "·";
+          else if (n.val === "-") out += " − ";
+          else if (n.val === "+") out += " + ";
+          else if (n.val === "=") out += " = ";
+          else out += n.val;
+        } else if (n.type === "frac") {
+          out += `${seqToPrettyString(n.num)}/${seqToPrettyString(n.den)}`;
+        } else if (n.type === "pow") {
+          const e = seqToPrettyString(n.exp).trim();
+          out += e === "2" ? "²" : e === "3" ? "³" : `^${e}`;
+        } else if (n.type === "sqrt") {
+          out += `√(${seqToPrettyString(n.inner)})`;
+        }
+      }
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function validateSeqStructure(seq) {
+      for (const n of seq) {
+        if (n.type === "frac") {
+          if (n.num.length === 0) return { ok: false, error: "חסר מונה בשבר" };
+          if (n.den.length === 0) return { ok: false, error: "חסר מכנה בשבר" };
+          const r1 = validateSeqStructure(n.num); if (!r1.ok) return r1;
+          const r2 = validateSeqStructure(n.den); if (!r2.ok) return r2;
+        } else if (n.type === "pow") {
+          if (n.exp.length === 0) return { ok: false, error: "חסר מעריך בחזקה" };
+          const r = validateSeqStructure(n.exp); if (!r.ok) return r;
+        } else if (n.type === "sqrt") {
+          if (n.inner.length === 0) return { ok: false, error: "חסר ביטוי בתוך השורש" };
+          const r = validateSeqStructure(n.inner); if (!r.ok) return r;
+        }
+      }
+      return { ok: true };
+    }
+
+    function renderSeqHTML(seq, curPath, cursorObj, editable, isRoot = false) {
+      const pk = pathKey(curPath);
+      const isCursorHere = editable && cursorObj && samePath(curPath, cursorObj.path);
+      let html = "";
+
+      if (isRoot && seq.length === 0 && !isCursorHere) {
+        return `<span class="math-placeholder">לחץ כאן או על המחשבון…</span>`;
+      }
+
+      if (!isRoot && seq.length === 0) {
+        if (isCursorHere) {
+          return `<span class="math-slot-empty" data-pk="${pk}" data-pos="0" style="display:inline-flex;align-items:center;justify-content:center;"><span class="math-caret"></span></span>`;
+        }
+        return `<span class="math-slot-empty" data-pk="${pk}" data-pos="0"></span>`;
+      }
+
+      for (let i = 0; i <= seq.length; i++) {
+        if (isCursorHere && cursorObj.pos === i) {
+          html += `<span class="math-caret"></span>`;
+        }
+        if (i === seq.length) break;
+        const n = seq[i];
+        if (n.type === "tok") {
+          let cls = "math-tok";
+          let disp = n.val;
+          if (["+", "-", "*", "="].includes(n.val)) {
+            cls += " op";
+            if (n.val === "*") disp = "·";
+            if (n.val === "-") disp = "−";
+          } else if (n.val === "x" || n.val === "y") {
+            cls += " var";
+          }
+          html += `<span class="${cls}" data-pk="${pk}" data-pos="${i}">${escapeHtml(disp)}</span>`;
+        } else if (n.type === "frac") {
+          const numPath = [...curPath, { idx: i, slot: "num" }];
+          const denPath = [...curPath, { idx: i, slot: "den" }];
+          html += `<span class="m-frac" data-pk="${pk}" data-pos="${i}">` +
+            `<span class="m-num" data-pk="${pathKey(numPath)}" data-pos="${n.num.length}">${renderSeqHTML(n.num, numPath, cursorObj, editable)}</span>` +
+            `<span class="m-den" data-pk="${pathKey(denPath)}" data-pos="${n.den.length}">${renderSeqHTML(n.den, denPath, cursorObj, editable)}</span>` +
+            `</span>`;
+        } else if (n.type === "pow") {
+          const expPath = [...curPath, { idx: i, slot: "exp" }];
+          html += `<sup class="m-sup" data-pk="${pathKey(expPath)}" data-pos="${n.exp.length}">${renderSeqHTML(n.exp, expPath, cursorObj, editable)}</sup>`;
+        } else if (n.type === "sqrt") {
+          const inPath = [...curPath, { idx: i, slot: "inner" }];
+          html += `<span class="m-sqrt" data-pk="${pk}" data-pos="${i}">` +
+            `<span class="m-rad">√</span>` +
+            `<span class="m-radicand" data-pk="${pathKey(inPath)}" data-pos="${n.inner.length}">${renderSeqHTML(n.inner, inPath, cursorObj, editable)}</span>` +
+            `</span>`;
+        }
+      }
+
+      if (isRoot && seq.length === 0 && isCursorHere) {
+        html += `<span class="math-placeholder">y = x² − 4</span>`;
+      }
+      return html;
+    }
+
+    function createMathEditor(el, onChange) {
+      const editor = {
+        el,
+        root: [],
+        path: [],
+        pos: 0,
+        focused: false,
+        onChange: onChange || (() => {}),
+        render() {
+          el.classList.toggle("focused", this.focused);
+          el.innerHTML = renderSeqHTML(this.root, [], this.focused ? { path: this.path, pos: this.pos } : null, true, true);
+        },
+        setExpr(str) {
+          this.root = exprToSeq(str);
+          this.path = [];
+          this.pos = this.root.length;
+          this.render();
+        },
+        getRaw() {
+          return seqToRaw(this.root);
+        },
+        validate() {
+          const sCheck = validateSeqStructure(this.root);
+          if (!sCheck.ok) return sCheck;
+          return validateExpr(this.getRaw());
+        },
+        insertToken(ch) {
+          const list = getListAtPath(this.root, this.path);
+          list.splice(this.pos, 0, { type: "tok", val: ch });
+          this.pos++;
+          this.focused = true;
+          this.onChange();
+          this.render();
+        },
+        insertFrac() {
+          const list = getListAtPath(this.root, this.path);
+          const idx = this.pos;
+          list.splice(idx, 0, { type: "frac", num: [], den: [] });
+          this.path = [...this.path, { idx, slot: "num" }];
+          this.pos = 0;
+          this.focused = true;
+          this.onChange();
+          this.render();
+        },
+        insertSqrt() {
+          const list = getListAtPath(this.root, this.path);
+          const idx = this.pos;
+          list.splice(idx, 0, { type: "sqrt", inner: [] });
+          this.path = [...this.path, { idx, slot: "inner" }];
+          this.pos = 0;
+          this.focused = true;
+          this.onChange();
+          this.render();
+        },
+        insertPow(preset) {
+          const list = getListAtPath(this.root, this.path);
+          if (preset) {
+            if (this.pos === 0 && preset === "2") {
+              list.splice(0, 0, { type: "tok", val: "x" });
+              this.pos = 1;
+            }
+            const exp = preset.split("").map(c => ({ type: "tok", val: c }));
+            list.splice(this.pos, 0, { type: "pow", exp });
+            this.pos++;
+          } else {
+            const idx = this.pos;
+            list.splice(idx, 0, { type: "pow", exp: [] });
+            this.path = [...this.path, { idx, slot: "exp" }];
+            this.pos = 0;
+          }
+          this.focused = true;
+          this.onChange();
+          this.render();
+        },
+        backspace() {
+          const list = getListAtPath(this.root, this.path);
+          if (this.pos > 0) {
+            const prev = list[this.pos - 1];
+            if (prev.type === "tok") {
+              list.splice(this.pos - 1, 1);
+              this.pos--;
+            } else if (prev.type === "frac") {
+              this.path = [...this.path, { idx: this.pos - 1, slot: "den" }];
+              this.pos = prev.den.length;
+            } else if (prev.type === "pow") {
+              this.path = [...this.path, { idx: this.pos - 1, slot: "exp" }];
+              this.pos = prev.exp.length;
+            } else if (prev.type === "sqrt") {
+              this.path = [...this.path, { idx: this.pos - 1, slot: "inner" }];
+              this.pos = prev.inner.length;
+            }
+          } else if (this.path.length > 0) {
+            const step = this.path[this.path.length - 1];
+            const parentPath = this.path.slice(0, -1);
+            const parentList = getListAtPath(this.root, parentPath);
+            const parentNode = parentList[step.idx];
+            if (step.slot === "den") {
+              this.path = [...parentPath, { idx: step.idx, slot: "num" }];
+              this.pos = parentNode.num.length;
+            } else {
+              const isEmpty =
+                (parentNode.type === "frac" && parentNode.num.length === 0 && parentNode.den.length === 0) ||
+                (parentNode.type === "pow" && parentNode.exp.length === 0) ||
+                (parentNode.type === "sqrt" && parentNode.inner.length === 0);
+              this.path = parentPath;
+              if (isEmpty) {
+                parentList.splice(step.idx, 1);
+                this.pos = step.idx;
+              } else {
+                this.pos = step.idx;
+              }
+            }
+          }
+          this.focused = true;
+          this.onChange();
+          this.render();
+        },
+        clear() {
+          this.root = [];
+          this.path = [];
+          this.pos = 0;
+          this.focused = true;
+          this.onChange();
+          this.render();
+        },
+        moveLeft() {
+          const list = getListAtPath(this.root, this.path);
+          if (this.pos > 0) {
+            const prev = list[this.pos - 1];
+            if (prev.type === "frac") {
+              this.path = [...this.path, { idx: this.pos - 1, slot: "den" }];
+              this.pos = prev.den.length;
+            } else if (prev.type === "pow") {
+              this.path = [...this.path, { idx: this.pos - 1, slot: "exp" }];
+              this.pos = prev.exp.length;
+            } else if (prev.type === "sqrt") {
+              this.path = [...this.path, { idx: this.pos - 1, slot: "inner" }];
+              this.pos = prev.inner.length;
+            } else {
+              this.pos--;
+            }
+          } else if (this.path.length > 0) {
+            const step = this.path[this.path.length - 1];
+            const parentPath = this.path.slice(0, -1);
+            const parentList = getListAtPath(this.root, parentPath);
+            if (step.slot === "den") {
+              this.path = [...parentPath, { idx: step.idx, slot: "num" }];
+              this.pos = parentList[step.idx].num.length;
+            } else {
+              this.path = parentPath;
+              this.pos = step.idx;
+            }
+          }
+          this.focused = true;
+          this.render();
+        },
+        moveRight() {
+          const list = getListAtPath(this.root, this.path);
+          if (this.pos < list.length) {
+            const next = list[this.pos];
+            if (next.type === "frac") {
+              this.path = [...this.path, { idx: this.pos, slot: "num" }];
+              this.pos = 0;
+            } else if (next.type === "pow") {
+              this.path = [...this.path, { idx: this.pos, slot: "exp" }];
+              this.pos = 0;
+            } else if (next.type === "sqrt") {
+              this.path = [...this.path, { idx: this.pos, slot: "inner" }];
+              this.pos = 0;
+            } else {
+              this.pos++;
+            }
+          } else if (this.path.length > 0) {
+            const step = this.path[this.path.length - 1];
+            const parentPath = this.path.slice(0, -1);
+            if (step.slot === "num") {
+              this.path = [...parentPath, { idx: step.idx, slot: "den" }];
+              this.pos = 0;
+            } else {
+              this.path = parentPath;
+              this.pos = step.idx + 1;
+            }
+          }
+          this.focused = true;
+          this.render();
+        },
+        handleKey(e) {
+          if (e.key === "ArrowLeft") { e.preventDefault(); this.moveLeft(); return true; }
+          if (e.key === "ArrowRight") { e.preventDefault(); this.moveRight(); return true; }
+          if (e.key === "Backspace") { e.preventDefault(); this.backspace(); return true; }
+          if (e.key === "/") { e.preventDefault(); this.insertFrac(); return true; }
+          if (e.key === "^") { e.preventDefault(); this.insertPow(); return true; }
+          if (e.key.length === 1 && /[0-9.xy+\-*=()]/.test(e.key.toLowerCase())) {
+            e.preventDefault();
+            this.insertToken(e.key.toLowerCase());
+            return true;
+          }
+          return false;
+        }
+      };
+
+      el.addEventListener("click", (e) => {
+        editor.focused = true;
+        const target = e.target.closest("[data-pk]");
+        if (target) {
+          const rect = target.getBoundingClientRect();
+          const newPath = parsePathKey(target.dataset.pk);
+          let newPos = Number(target.dataset.pos);
+          if (target.classList.contains("math-tok") && e.clientX > rect.left + rect.width / 2) {
+            newPos += 1;
+          }
+          const targetList = getListAtPath(editor.root, newPath);
+          editor.path = newPath;
+          editor.pos = Math.max(0, Math.min(newPos, targetList.length));
+        } else {
+          editor.path = [];
+          editor.pos = editor.root.length;
+        }
+        el.focus();
+        editor.render();
+      });
+
+      el.addEventListener("focus", () => {
+        editor.focused = true;
+        editor.render();
+      });
+      el.addEventListener("blur", (e) => {
+        if (e.relatedTarget && e.relatedTarget.closest(".calc-grid")) return;
+        editor.focused = false;
+        editor.render();
+      });
+      el.addEventListener("keydown", (e) => {
+        editor.handleKey(e);
+      });
+
+      editor.render();
+      return editor;
+    }
+
+    function buildCalcPad(container, getEditor, onSubmit) {
+      container.innerHTML = `
+        <button type="button" class="calc-btn" data-ins="7">7</button>
+        <button type="button" class="calc-btn" data-ins="8">8</button>
+        <button type="button" class="calc-btn" data-ins="9">9</button>
+        <button type="button" class="calc-btn op" data-act="frac" title="שבר"><span class="btn-frac"><span>□</span><span>□</span></span></button>
+        <button type="button" class="calc-btn danger" data-act="back" title="מחק">⌫</button>
+
+        <button type="button" class="calc-btn" data-ins="4">4</button>
+        <button type="button" class="calc-btn" data-ins="5">5</button>
+        <button type="button" class="calc-btn" data-ins="6">6</button>
+        <button type="button" class="calc-btn op" data-ins="*">×</button>
+        <button type="button" class="calc-btn danger" data-act="clear" title="נקה הכל">C</button>
+
+        <button type="button" class="calc-btn" data-ins="1">1</button>
+        <button type="button" class="calc-btn" data-ins="2">2</button>
+        <button type="button" class="calc-btn" data-ins="3">3</button>
+        <button type="button" class="calc-btn op" data-ins="-">−</button>
+        <button type="button" class="calc-btn var" data-act="pow" title="חזקה">xⁿ</button>
+
+        <button type="button" class="calc-btn" data-ins="0">0</button>
+        <button type="button" class="calc-btn" data-ins=".">.</button>
+        <button type="button" class="calc-btn op" data-ins="=">=</button>
+        <button type="button" class="calc-btn op" data-ins="+">+</button>
+        <button type="button" class="calc-btn var" data-act="sq" title="בריבוע">x²</button>
+
+        <button type="button" class="calc-btn var" data-ins="x">x</button>
+        <button type="button" class="calc-btn var" data-ins="y">y</button>
+        <button type="button" class="calc-btn op" data-ins="(">(</button>
+        <button type="button" class="calc-btn op" data-ins=")">)</button>
+        <button type="button" class="calc-btn var" data-act="sqrt" title="שורש">√</button>
+
+        <button type="button" class="calc-btn nav" data-act="left" style="grid-column: span 2;">←</button>
+        <button type="button" class="calc-btn nav" data-act="right" style="grid-column: span 2;">→</button>
+        <button type="button" class="calc-btn op" data-act="enter" title="אישור">↵</button>
+      `;
+
+      container.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) e.preventDefault();
+      });
+
+      container.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const ed = getEditor();
+        if (!ed) return;
+        if (btn.dataset.ins) ed.insertToken(btn.dataset.ins);
+        else if (btn.dataset.act === "frac") ed.insertFrac();
+        else if (btn.dataset.act === "sqrt") ed.insertSqrt();
+        else if (btn.dataset.act === "sq") ed.insertPow("2");
+        else if (btn.dataset.act === "pow") ed.insertPow();
+        else if (btn.dataset.act === "back") ed.backspace();
+        else if (btn.dataset.act === "clear") ed.clear();
+        else if (btn.dataset.act === "left") ed.moveLeft();
+        else if (btn.dataset.act === "right") ed.moveRight();
+        else if (btn.dataset.act === "enter" && onSubmit) onSubmit();
+      });
+    }
+
+    /* =========================================================================
+       Canvas / Math Helpers
+       ========================================================================= */
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
       canvas.width = rect.width * devicePixelRatio;
@@ -502,6 +1429,39 @@
       return Number(num.toFixed(2)).toString();
     }
 
+    function formatQuadText(a, b, c) {
+      const parts = [];
+      if (Math.abs(a) > 1e-9) {
+        if (Math.abs(a - 1) < 1e-9) parts.push("x²");
+        else if (Math.abs(a + 1) < 1e-9) parts.push("-x²");
+        else parts.push(`${fmt(a)}x²`);
+      }
+      if (Math.abs(b) > 1e-9) {
+        const sign = b > 0 ? (parts.length ? " + " : "") : (parts.length ? " − " : "-");
+        const absB = Math.abs(b);
+        parts.push(`${sign}${Math.abs(absB - 1) < 1e-9 ? "" : fmt(absB)}x`);
+      }
+      if (Math.abs(c) > 1e-9 || parts.length === 0) {
+        const sign = c >= 0 ? (parts.length ? " + " : "") : (parts.length ? " − " : "-");
+        parts.push(`${sign}${fmt(Math.abs(c))}`);
+      }
+      return parts.join("");
+    }
+
+    function formatLineText(m, n) {
+      const parts = [];
+      if (Math.abs(m) > 1e-9) {
+        if (Math.abs(m - 1) < 1e-9) parts.push("x");
+        else if (Math.abs(m + 1) < 1e-9) parts.push("-x");
+        else parts.push(`${fmt(m)}x`);
+      }
+      if (Math.abs(n) > 1e-9 || parts.length === 0) {
+        const sign = n >= 0 ? (parts.length ? " + " : "") : (parts.length ? " − " : "-");
+        parts.push(`${sign}${fmt(Math.abs(n))}`);
+      }
+      return parts.join("");
+    }
+
     function drawGrid() {
       const w = canvas.width / devicePixelRatio;
       const h = canvas.height / devicePixelRatio;
@@ -524,7 +1484,6 @@
       }
       ctx.stroke();
 
-      // Axes
       const [ox, oy] = toScreen(0, 0);
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#334155";
@@ -533,43 +1492,107 @@
       ctx.moveTo(ox, 0); ctx.lineTo(ox, h);
       ctx.stroke();
 
-      // Labels
+      // Force LTR so minus signs always appear before digits
+      ctx.save();
+      ctx.direction = "ltr";
       ctx.fillStyle = "#475569";
       ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "center";
       for (let x = Math.floor(minX / step) * step; x <= maxX; x += step) {
         if (x === 0) continue;
         const [sx] = toScreen(x, 0);
-        ctx.fillText(String(x), sx - 4, Math.min(Math.max(oy + 14, 14), h - 6));
+        ctx.fillText(String(x), sx, Math.min(Math.max(oy + 14, 14), h - 6));
       }
+      ctx.textAlign = "left";
       for (let y = Math.floor(minY / step) * step; y <= maxY; y += step) {
         if (y === 0) continue;
         const [, sy] = toScreen(0, y);
-        ctx.fillText(String(y), Math.min(Math.max(ox + 6, 4), w - 24), sy + 4);
+        ctx.fillText(String(y), Math.min(Math.max(ox + 6, 4), w - 28), sy + 4);
+      }
+      ctx.restore();
+    }
+
+    function normalizeExprText(raw) {
+      return raw
+        .trim()
+        .toLowerCase()
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/√\s*\(/g, "sqrt(");
+    }
+
+    function validateExpr(raw) {
+      let s = normalizeExprText(raw);
+      if (!s) return { ok: false, error: "הזן משוואה או ביטוי" };
+
+      if (s.includes("=")) {
+        const parts = s.split("=");
+        if (parts.length > 2) return { ok: false, error: "יש יותר מסימן = אחד" };
+        const lhs = parts[0].trim();
+        const rhs = parts[1].trim();
+        if (!lhs) return { ok: false, error: "חסר ביטוי לפני =" };
+        if (!rhs) return { ok: false, error: "חסר ביטוי אחרי =" };
+        if (lhs === "y") s = rhs;
+        else if (rhs === "y") s = lhs;
+        else s = `(${lhs}) - (${rhs})`;
+      }
+
+      if (!s) return { ok: false, error: "הזן ביטוי מתמטי תקין" };
+
+      const tailMatch = s.match(/([+\-*/^])\s*$/);
+      if (tailMatch) return { ok: false, error: `חסר ביטוי אחרי ${tailMatch[1]}` };
+
+      const headMatch = s.match(/^\s*([*/^])/);
+      if (headMatch) return { ok: false, error: `חסר ביטוי לפני ${headMatch[1]}` };
+
+      let balance = 0;
+      for (const ch of s) {
+        if (ch === "(") balance++;
+        else if (ch === ")") {
+          balance--;
+          if (balance < 0) return { ok: false, error: "סוגריים לא תואמים — יש ) מיותר" };
+        }
+      }
+      if (balance > 0) return { ok: false, error: "סוגריים לא סגורים — חסר )" };
+      if (/\(\s*\)/.test(s)) return { ok: false, error: "חסר ביטוי בתוך הסוגריים" };
+      if (/[+*/^]\s*[+*/^]/.test(s) || /-\s*[*/^]/.test(s)) {
+        return { ok: false, error: "שני סימני פעולה ברצף — בדוק את הביטוי" };
+      }
+
+      const jsExpr = s
+        .replace(/\^/g, "**")
+        .replace(/sqrt\(/g, "Math.sqrt(")
+        .replace(/abs\(/g, "Math.abs(")
+        .replace(/sin\(/g, "Math.sin(")
+        .replace(/cos\(/g, "Math.cos(")
+        .replace(/(\d)(x)/g, "$1*$2")
+        .replace(/(\d)(\()/g, "$1*$2")
+        .replace(/(\))(x|\d|\()/g, "$1*$2")
+        .replace(/(x)(\()/g, "$1*$2")
+        .replace(/(x)(sqrt|abs|sin|cos)/g, "$1*$2")
+        .replace(/(\d)(sqrt|abs|sin|cos)/g, "$1*$2")
+        .replace(/(\))(sqrt|abs|sin|cos)/g, "$1*$2");
+
+      try {
+        const fn = new Function("x", `return ${jsExpr};`);
+        fn(0);
+        return { ok: true, fn };
+      } catch {
+        return { ok: false, error: "הביטוי לא תקין — בדוק את הכתיבה" };
       }
     }
 
     function compileExpr(raw) {
-      let s = raw.trim().toLowerCase();
-      if (s.includes("=")) {
-        const parts = s.split("=");
-        if (parts[0].trim() === "y") s = parts[1];
-        else if (parts[1].trim() === "y") s = parts[0];
-        else s = `(${parts[0]}) - (${parts[1]})`;
-      }
-      s = s.replace(/\^/g, "**")
-           .replace(/sqrt\(/g, "Math.sqrt(")
-           .replace(/abs\(/g, "Math.abs(")
-           .replace(/sin\(/g, "Math.sin(")
-           .replace(/cos\(/g, "Math.cos(")
-           .replace(/(\d)(x)/g, "$1*$2")
-           .replace(/\)(x|\d|\()/g, ")*$1");
-      try {
-        const fn = new Function("x", `return ${s};`);
-        fn(0);
-        return fn;
-      } catch {
-        return null;
-      }
+      const res = validateExpr(raw);
+      return res.ok ? res.fn : null;
+    }
+
+    let placedLabelRects = [];
+    function rectsOverlap(a, b) {
+      return !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
     }
 
     function drawPoint(x, y, label, color = "#1e3a8a") {
@@ -582,9 +1605,55 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
       if (label) {
-        ctx.fillStyle = "#0f172a";
+        const w = canvas.width / devicePixelRatio;
+        const h = canvas.height / devicePixelRatio;
+        ctx.save();
+        ctx.direction = "ltr";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
         ctx.font = "bold 12px system-ui, sans-serif";
-        ctx.fillText(label, sx + 8, sy - 8);
+        const tw = ctx.measureText(label).width;
+        const padX = 4;
+        const padY = 2;
+        const lh = 16;
+
+        const candidates = [
+          { lx: sx + 8, ly: sy - 8 },
+          { lx: sx + 8, ly: sy + 18 },
+          { lx: sx - tw - 8, ly: sy - 8 },
+          { lx: sx - tw - 8, ly: sy + 18 },
+          { lx: sx + 8, ly: sy - 26 },
+          { lx: sx - tw - 8, ly: sy - 26 },
+          { lx: sx + 8, ly: sy + 36 },
+          { lx: sx - tw - 8, ly: sy + 36 },
+          { lx: sx - tw / 2, ly: sy - 14 },
+          { lx: sx - tw / 2, ly: sy + 24 }
+        ];
+
+        let chosen = candidates[0];
+        for (const c of candidates) {
+          const rect = { x: c.lx - padX, y: c.ly - lh + padY, w: tw + padX * 2, h: lh };
+          const inBounds = rect.x >= 2 && rect.y >= 2 && rect.x + rect.w <= w - 2 && rect.y + rect.h <= h - 2;
+          const hits = placedLabelRects.some(r => rectsOverlap(rect, r));
+          if (inBounds && !hits) {
+            chosen = c;
+            break;
+          }
+        }
+
+        const finalRect = {
+          x: Math.min(Math.max(chosen.lx - padX, 2), Math.max(2, w - tw - padX * 2 - 2)),
+          y: Math.min(Math.max(chosen.ly - lh + padY, 2), Math.max(2, h - lh - 2)),
+          w: tw + padX * 2,
+          h: lh
+        };
+        placedLabelRects.push(finalRect);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.fillRect(finalRect.x, finalRect.y, finalRect.w, finalRect.h);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(label, finalRect.x + padX, finalRect.y + lh - 4);
+        ctx.restore();
       }
     }
 
@@ -636,7 +1705,7 @@
         drawPoint(0, c, `(0, ${fmt(c)})`, "#0891b2");
         if (a !== 0) {
           const yv = a * xv * xv + b * xv + c;
-          drawPoint(xv, yv, `קודקוד (${fmt(xv)}, ${fmt(yv)})`, "#7c3aed");
+          drawPoint(xv, yv, `(${fmt(xv)}, ${fmt(yv)})`, "#7c3aed");
           const d = b * b - 4 * a * c;
           if (d >= 0) {
             const x1 = (-b - Math.sqrt(d)) / (2 * a);
@@ -704,30 +1773,42 @@
     }
 
     function draw() {
+      placedLabelRects = [];
       drawGrid();
       if (state.tab === "explore") drawParabola();
       else if (state.tab === "free") drawFree();
       else drawIntersect();
     }
 
-    function updateExploreUI() {
-      const { a, b, c, form } = state;
-      document.getElementById("val-a").textContent = fmt(a);
-      document.getElementById("val-b").textContent = fmt(b);
-      document.getElementById("val-c").textContent = fmt(c);
+    function syncAllSliders() {
+      ["a", "b", "c"].forEach(k => {
+        document.getElementById("slider-" + k).value = state[k];
+        document.getElementById("slider-int-" + k).value = state[k];
+        document.getElementById("val-" + k).textContent = fmt(state[k]);
+        document.getElementById("val-int-" + k).textContent = fmt(state[k]);
+      });
+      ["m", "n"].forEach(k => {
+        document.getElementById("slider-" + k).value = state[k];
+        document.getElementById("val-" + k).textContent = fmt(state[k]);
+      });
+    }
 
-      let fText = `y = ${fmt(a)}x² ${b >= 0 ? "+" : "-"} ${fmt(Math.abs(b))}x ${c >= 0 ? "+" : "-"} ${fmt(Math.abs(c))}`;
+    function updateExploreUI() {
+      const { a, b, c, m, n, form } = state;
+      syncAllSliders();
+
+      let fText = `y = ${formatQuadText(a, b, c)}`;
       if (a !== 0) {
         const p = -b / (2 * a);
         const k = a * p * p + b * p + c;
         const d = b * b - 4 * a * c;
         if (form === "vertex") {
-          fText = `y = ${fmt(a)}(x ${p >= 0 ? "-" : "+"} ${fmt(Math.abs(p))})² ${k >= 0 ? "+" : "-"} ${fmt(Math.abs(k))}`;
+          fText = `y = ${fmt(a)}(x ${p >= 0 ? "−" : "+"} ${fmt(Math.abs(p))})² ${k >= 0 ? "+" : "−"} ${fmt(Math.abs(k))}`;
         } else if (form === "factored") {
           if (d >= 0) {
             const x1 = (-b - Math.sqrt(d)) / (2 * a);
             const x2 = (-b + Math.sqrt(d)) / (2 * a);
-            fText = `y = ${fmt(a)}(x ${x1 >= 0 ? "-" : "+"} ${fmt(Math.abs(x1))})(x ${x2 >= 0 ? "-" : "+"} ${fmt(Math.abs(x2))})`;
+            fText = `y = ${fmt(a)}(x ${x1 >= 0 ? "−" : "+"} ${fmt(Math.abs(x1))})(x ${x2 >= 0 ? "−" : "+"} ${fmt(Math.abs(x2))})`;
           } else {
             fText = "אין פירוק למכפלה ממשית (Δ < 0)";
           }
@@ -750,62 +1831,179 @@
         document.getElementById("info-yint").textContent = `(0, ${fmt(c)})`;
         document.getElementById("info-xint").textContent = b !== 0 ? `(${fmt(-c / b)}, 0)` : "—";
       }
+
       document.getElementById("explore-formula").textContent = fText;
-      document.getElementById("int-summary").innerHTML =
-        `y = ${fmt(a)}x² ${b >= 0 ? "+" : "-"} ${fmt(Math.abs(b))}x ${c >= 0 ? "+" : "-"} ${fmt(Math.abs(c))}<br/>` +
-        `y = ${fmt(state.m)}x ${state.n >= 0 ? "+" : "-"} ${fmt(Math.abs(state.n))}`;
+      const quadTxt = formatQuadText(a, b, c);
+      const lineTxt = formatLineText(m, n);
+      document.getElementById("int-summary").innerHTML = `y = ${quadTxt}<br/>y = ${lineTxt}`;
+      document.getElementById("badge-parabola").textContent = quadTxt;
+      document.getElementById("badge-line").textContent = lineTxt;
     }
 
     function updateSolution() {
+      const box = document.getElementById("solution-box");
+      const btnDisc = document.getElementById("btn-sol-disc");
+      const btnPts = document.getElementById("btn-sol-points");
+      btnDisc.classList.toggle("active-sol", state.solMode === "disc");
+      btnPts.classList.toggle("active-sol", state.solMode === "points");
+      if (!state.solMode) return;
+
       const { a, b, c, m, n } = state;
       const B = b - m;
       const C = c - n;
-      let html = `<div><strong>שלב 1 – השוואת המשוואות:</strong><br/>` +
-        `<span class="math-ltr">${fmt(a)}x² + ${fmt(b)}x + ${fmt(c)} = ${fmt(m)}x + ${fmt(n)}</span></div>`;
-      html += `<div><strong>שלב 2 – העברת אגפים:</strong><br/>` +
-        `<span class="math-ltr">${fmt(a)}x² + ${fmt(B)}x + ${fmt(C)} = 0</span></div>`;
+      const quadTxt = formatQuadText(a, b, c);
+      const lineTxt = formatLineText(m, n);
+      const eq0Txt = formatQuadText(a, B, C);
 
-      if (a === 0) {
-        if (B !== 0) {
-          const x = -C / B;
-          html += `<div><strong>שלב 3 – משוואה ליניארית:</strong><br/>` +
-            `<span class="math-ltr">x = ${fmt(x)}, y = ${fmt(m * x + n)}</span></div>`;
+      let html = `<div class="sol-step"><strong>שלב 1 – השוואת המשוואות:</strong><br/>` +
+        `<span class="math-ltr">${quadTxt} = ${lineTxt}</span></div>`;
+      html += `<div class="sol-step"><strong>שלב 2 – העברת אגפים:</strong><br/>` +
+        `<span class="math-ltr">${eq0Txt} = 0</span></div>`;
+
+      if (state.solMode === "disc") {
+        if (a === 0) {
+          html += `<div class="sol-step"><strong>מסקנה (שני ישרים):</strong> `;
+          if (B !== 0) html += `השיפועים שונים, לכן יש <strong>נקודת חיתוך אחת</strong>.</div>`;
+          else html += C === 0 ? `<strong>אינסוף נקודות חיתוך</strong> (ישרים מתלכדים).</div>` : `<strong>אין נקודות חיתוך</strong> (ישרים מקבילים).</div>`;
         } else {
-          html += `<div><strong>מסקנה:</strong> ${C === 0 ? "אינסוף נקודות חיתוך (מתלכדים)" : "אין חיתוך (מקבילים)"}</div>`;
+          const D = B * B - 4 * a * C;
+          html += `<div class="sol-step"><strong>שלב 3 – חישוב דיסקרימיננטה (Δ):</strong><br/>` +
+            `<span class="math-ltr">Δ = (${fmt(B)})² − 4·(${fmt(a)})·(${fmt(C)}) = ${fmt(D)}</span></div>`;
+          if (D < -1e-9) {
+            html += `<div class="sol-step"><strong>מסקנה:</strong> Δ &lt; 0, לכן <strong>אין נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
+          } else if (Math.abs(D) <= 1e-9) {
+            html += `<div class="sol-step"><strong>מסקנה:</strong> Δ = 0, לכן יש <strong>נקודת חיתוך אחת</strong> (הישר משיק לפרבולה).</div>`;
+          } else {
+            html += `<div class="sol-step"><strong>מסקנה:</strong> Δ &gt; 0, לכן יש <strong>2 נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
+          }
         }
       } else {
-        const D = B * B - 4 * a * C;
-        html += `<div><strong>שלב 3 – חישוב דיסקרימיננטה (Δ):</strong><br/>` +
-          `<span class="math-ltr">Δ = (${fmt(B)})² - 4·(${fmt(a)})·(${fmt(C)}) = ${fmt(D)}</span></div>`;
-        if (D < 0) {
-          html += `<div><strong>מסקנה:</strong> Δ &lt; 0, לכן <strong>אין נקודות חיתוך</strong> בין הפרבולה לישר.</div>`;
-        } else if (Math.abs(D) <= 1e-9) {
-          const x = -B / (2 * a);
-          html += `<div><strong>מסקנה:</strong> Δ = 0, לכן הישר משיק לפרבולה בנקודה אחת:<br/>` +
-            `<span class="math-ltr">(${fmt(x)}, ${fmt(m * x + n)})</span></div>`;
+        // Full points calculation
+        if (a === 0) {
+          if (B !== 0) {
+            const x = -C / B;
+            const y = m * x + n;
+            html += `<div class="sol-step"><strong>שלב 3 – מציאת x:</strong><br/>` +
+              `<span class="math-ltr">x = ${fmt(-C)} / (${fmt(B)}) = ${fmt(x)}</span></div>`;
+            html += `<div class="sol-step"><strong>שלב 4 – הצבה בישר למציאת y:</strong><br/>` +
+              `<span class="math-ltr">y = ${fmt(m)}·(${fmt(x)}) + (${fmt(n)}) = ${fmt(y)}</span></div>`;
+            html += `<div class="sol-step"><strong>נקודת החיתוך:</strong> <span class="math-ltr">(${fmt(x)}, ${fmt(y)})</span></div>`;
+          } else {
+            html += `<div class="sol-step"><strong>מסקנה:</strong> ${C === 0 ? "אינסוף נקודות חיתוך (מתלכדים)" : "אין נקודות חיתוך (מקבילים)"}</div>`;
+          }
         } else {
-          const x1 = (-B - Math.sqrt(D)) / (2 * a);
-          const x2 = (-B + Math.sqrt(D)) / (2 * a);
-          html += `<div><strong>מסקנה:</strong> Δ &gt; 0, לכן יש <strong>2 נקודות חיתוך</strong>:<br/>` +
-            `<span class="math-ltr">(${fmt(x1)}, ${fmt(m * x1 + n)})</span> ו-<span class="math-ltr">(${fmt(x2)}, ${fmt(m * x2 + n)})</span></div>`;
+          const D = B * B - 4 * a * C;
+          html += `<div class="sol-step"><strong>שלב 3 – נוסחת השורשים למציאת x:</strong><br/>` +
+            `<span class="math-ltr">Δ = (${fmt(B)})² − 4·(${fmt(a)})·(${fmt(C)}) = ${fmt(D)}</span></div>`;
+          if (D < -1e-9) {
+            html += `<div class="sol-step"><strong>מסקנה:</strong> כיוון ש־Δ &lt; 0, אין פתרון ממשי ואין נקודות חיתוך.</div>`;
+          } else if (Math.abs(D) <= 1e-9) {
+            const x = -B / (2 * a);
+            const y = m * x + n;
+            html += `<div class="sol-step"><span class="math-ltr">x = −(${fmt(B)}) / (2·${fmt(a)}) = ${fmt(x)}</span></div>`;
+            html += `<div class="sol-step"><strong>שלב 4 – הצבה במשוואת הישר:</strong><br/>` +
+              `<span class="math-ltr">y = ${fmt(m)}·(${fmt(x)}) + (${fmt(n)}) = ${fmt(y)}</span></div>`;
+            html += `<div class="sol-step"><strong>נקודת ההשקה:</strong> <span class="math-ltr">(${fmt(x)}, ${fmt(y)})</span></div>`;
+          } else {
+            const sqD = Math.sqrt(D);
+            const x1 = (-B - sqD) / (2 * a);
+            const x2 = (-B + sqD) / (2 * a);
+            const y1 = m * x1 + n;
+            const y2 = m * x2 + n;
+            html += `<div class="sol-step">` +
+              `<span class="math-ltr">x₁ = (−(${fmt(B)}) − √(${fmt(D)})) / (${fmt(2 * a)}) = ${fmt(x1)}</span><br/>` +
+              `<span class="math-ltr">x₂ = (−(${fmt(B)}) + √(${fmt(D)})) / (${fmt(2 * a)}) = ${fmt(x2)}</span></div>`;
+            html += `<div class="sol-step"><strong>שלב 4 – הצבה במשוואת הישר (y = ${lineTxt}):</strong><br/>` +
+              `<span class="math-ltr">y₁ = ${fmt(m)}·(${fmt(x1)}) + (${fmt(n)}) = ${fmt(y1)}</span><br/>` +
+              `<span class="math-ltr">y₂ = ${fmt(m)}·(${fmt(x2)}) + (${fmt(n)}) = ${fmt(y2)}</span></div>`;
+            html += `<div class="sol-step"><strong>נקודות החיתוך:</strong> ` +
+              `<span class="math-ltr">(${fmt(x1)}, ${fmt(y1)})</span> ו־<span class="math-ltr">(${fmt(x2)}, ${fmt(y2)})</span></div>`;
+          }
         }
       }
-      document.getElementById("solution-box").innerHTML = html;
+
+      box.innerHTML = html;
+      box.classList.add("open");
     }
+
+    /* =========================================================================
+       Free Tab Wiring (WYSIWYG Math Editor + List Editing)
+       ========================================================================= */
+    const freeErrorEl = document.getElementById("free-error");
+    function setFreeError(msg) {
+      if (!msg) { freeErrorEl.textContent = ""; freeErrorEl.classList.add("hidden"); }
+      else { freeErrorEl.textContent = msg; freeErrorEl.classList.remove("hidden"); }
+    }
+
+    const freeEditor = createMathEditor(document.getElementById("free-math-editor"), () => setFreeError(""));
+    freeEditor.setExpr("y = x^2 - 4");
+
+    function updateEditModeUI() {
+      const editing = state.editingFreeIdx !== null;
+      document.getElementById("free-edit-banner").classList.toggle("hidden", !editing);
+      document.getElementById("btn-add-eq").textContent = editing ? "שמור" : "הוסף";
+    }
+
+    function submitFreeEquation() {
+      const check = freeEditor.validate();
+      if (!check.ok) {
+        setFreeError(check.error);
+        return;
+      }
+      setFreeError("");
+      const raw = freeEditor.getRaw();
+      if (state.editingFreeIdx !== null) {
+        state.freeEqs[state.editingFreeIdx].expr = raw;
+        state.editingFreeIdx = null;
+        updateEditModeUI();
+      } else {
+        state.freeEqs.push({
+          expr: raw,
+          color: palette[state.freeEqs.length % palette.length],
+          visible: true
+        });
+      }
+      renderEqList();
+      draw();
+    }
+
+    document.getElementById("btn-add-eq").onclick = submitFreeEquation;
+    document.getElementById("btn-cancel-edit").onclick = () => {
+      state.editingFreeIdx = null;
+      setFreeError("");
+      updateEditModeUI();
+      renderEqList();
+    };
+
+    buildCalcPad(document.getElementById("calc-pad"), () => freeEditor, submitFreeEquation);
 
     function renderEqList() {
       const list = document.getElementById("eq-list");
       list.innerHTML = "";
       state.freeEqs.forEach((item, idx) => {
         const div = document.createElement("div");
-        div.className = "eq-item";
+        div.className = "eq-item" + (state.editingFreeIdx === idx ? " editing" : "");
+        const seq = exprToSeq(item.expr);
         div.innerHTML = `
           <span class="eq-dot" style="background:${item.color}"></span>
-          <span class="eq-text">${item.expr}</span>
-          <button class="pill-btn" style="flex:0;min-width:auto;padding:4px 8px;" data-toggle="${idx}">${item.visible ? "הסתר" : "הצג"}</button>
-          <button class="calc-btn danger" style="padding:4px 8px;" data-del="${idx}">✕</button>
+          <span class="eq-text">${renderSeqHTML(seq, [], null, false, true)}</span>
+          <button type="button" class="pill-btn" style="flex:0;min-width:auto;padding:4px 8px;" data-edit="${idx}">ערוך</button>
+          <button type="button" class="pill-btn" style="flex:0;min-width:auto;padding:4px 8px;" data-toggle="${idx}">${item.visible ? "הסתר" : "הצג"}</button>
+          <button type="button" class="calc-btn danger" style="padding:4px 8px;" data-del="${idx}">✕</button>
         `;
         list.appendChild(div);
+      });
+      list.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.edit);
+          state.editingFreeIdx = i;
+          freeEditor.setExpr(state.freeEqs[i].expr);
+          freeEditor.focused = true;
+          freeEditor.render();
+          setFreeError("");
+          updateEditModeUI();
+          renderEqList();
+        };
       });
       list.querySelectorAll("[data-toggle]").forEach(btn => {
         btn.onclick = () => {
@@ -816,13 +2014,112 @@
       });
       list.querySelectorAll("[data-del]").forEach(btn => {
         btn.onclick = () => {
-          state.freeEqs.splice(Number(btn.dataset.del), 1);
+          const i = Number(btn.dataset.del);
+          state.freeEqs.splice(i, 1);
+          if (state.editingFreeIdx === i) {
+            state.editingFreeIdx = null;
+            updateEditModeUI();
+          } else if (state.editingFreeIdx !== null && state.editingFreeIdx > i) {
+            state.editingFreeIdx--;
+          }
           renderEqList(); draw();
         };
       });
     }
 
-    // Event wiring
+    /* =========================================================================
+       Intersect Tab Manual Modal Editor
+       ========================================================================= */
+    const modalEl = document.getElementById("manual-modal");
+    const modalErrorEl = document.getElementById("modal-error");
+    let modalTarget = null; // 'parabola' | 'line'
+
+    function setModalError(msg) {
+      if (!msg) { modalErrorEl.textContent = ""; modalErrorEl.classList.add("hidden"); }
+      else { modalErrorEl.textContent = msg; modalErrorEl.classList.remove("hidden"); }
+    }
+
+    const modalEditor = createMathEditor(document.getElementById("modal-math-editor"), () => setModalError(""));
+
+    function openManualModal(target) {
+      modalTarget = target;
+      setModalError("");
+      if (target === "parabola") {
+        document.getElementById("manual-modal-title").textContent = "כתיבה ידנית לפרבולה";
+        modalEditor.setExpr(`y = ${formatQuadText(state.a, state.b, state.c).replace(/−/g, "-")}`);
+      } else {
+        document.getElementById("manual-modal-title").textContent = "כתיבה ידנית לישר";
+        modalEditor.setExpr(`y = ${formatLineText(state.m, state.n).replace(/−/g, "-")}`);
+      }
+      modalEl.classList.remove("hidden");
+      modalEditor.focused = true;
+      modalEditor.render();
+    }
+
+    function closeManualModal() {
+      modalEl.classList.add("hidden");
+      modalTarget = null;
+    }
+
+    function applyManualModal() {
+      const check = modalEditor.validate();
+      if (!check.ok) {
+        setModalError(check.error);
+        return;
+      }
+      const fn = check.fn;
+      const sample = (x) => {
+        const y = fn(x);
+        if (!Number.isFinite(y)) throw new Error("not finite");
+        return y;
+      };
+      try {
+        if (modalTarget === "parabola") {
+          const y0 = sample(0), y1 = sample(1), ym1 = sample(-1), y2 = sample(2), ym2 = sample(-2);
+          const c = y0;
+          const a = (y1 + ym1) / 2 - c;
+          const b = (y1 - ym1) / 2;
+          const err2 = Math.abs((a * 4 + b * 2 + c) - y2);
+          const errm2 = Math.abs((a * 4 - b * 2 + c) - ym2);
+          if (err2 > 1e-4 || errm2 > 1e-4) {
+            setModalError("זו לא משוואה ריבועית תקינה (ax² + bx + c)");
+            return;
+          }
+          state.a = Number(a.toFixed(4));
+          state.b = Number(b.toFixed(4));
+          state.c = Number(c.toFixed(4));
+        } else if (modalTarget === "line") {
+          const y0 = sample(0), y1 = sample(1), ym1 = sample(-1), y2 = sample(2);
+          const n = y0;
+          const m = (y1 - ym1) / 2;
+          if (Math.abs((m * 2 + n) - y2) > 1e-4) {
+            setModalError("זו לא משוואה של ישר תקין (mx + n)");
+            return;
+          }
+          state.m = Number(m.toFixed(4));
+          state.n = Number(n.toFixed(4));
+        }
+      } catch {
+        setModalError("לא ניתן לחשב ערכים תקינים מהמשוואה");
+        return;
+      }
+      closeManualModal();
+      updateExploreUI();
+      if (state.solMode) updateSolution();
+      draw();
+    }
+
+    document.getElementById("btn-manual-parabola").onclick = () => openManualModal("parabola");
+    document.getElementById("btn-manual-line").onclick = () => openManualModal("line");
+    document.getElementById("btn-close-modal").onclick = closeManualModal;
+    document.getElementById("btn-cancel-modal").onclick = closeManualModal;
+    document.getElementById("btn-apply-modal").onclick = applyManualModal;
+    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closeManualModal(); });
+    buildCalcPad(document.getElementById("modal-calc-pad"), () => modalEditor, applyManualModal);
+
+    /* =========================================================================
+       Tabs, Sliders, Toggles, Solution Buttons
+       ========================================================================= */
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -845,43 +2142,49 @@
       };
     });
 
-    ["a", "b", "c", "m", "n"].forEach(k => {
-      document.getElementById("slider-" + k).oninput = (e) => {
-        state[k] = parseFloat(e.target.value);
-        if (k === "m" || k === "n") document.getElementById("val-" + k).textContent = fmt(state[k]);
+    function wireSlider(id, key) {
+      document.getElementById(id).oninput = (e) => {
+        state[key] = parseFloat(e.target.value);
         updateExploreUI();
-        if (document.getElementById("solution-box").classList.contains("open")) updateSolution();
+        if (state.solMode) updateSolution();
         draw();
       };
-    });
+    }
+    wireSlider("slider-a", "a");
+    wireSlider("slider-b", "b");
+    wireSlider("slider-c", "c");
+    wireSlider("slider-int-a", "a");
+    wireSlider("slider-int-b", "b");
+    wireSlider("slider-int-c", "c");
+    wireSlider("slider-m", "m");
+    wireSlider("slider-n", "n");
 
     document.getElementById("chk-points").onchange = e => { state.showPoints = e.target.checked; draw(); };
     document.getElementById("chk-posneg").onchange = e => { state.showPosNeg = e.target.checked; draw(); };
     document.getElementById("chk-incdec").onchange = e => { state.showIncDec = e.target.checked; draw(); };
 
-    document.getElementById("btn-add-eq").onclick = () => {
-      const val = document.getElementById("free-input").value.trim();
-      if (!val) return;
-      state.freeEqs.push({ expr: val, color: palette[state.freeEqs.length % palette.length], visible: true });
-      renderEqList();
-      draw();
-    };
-
-    document.getElementById("calc-pad").onclick = (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      const input = document.getElementById("free-input");
-      if (btn.dataset.ins) input.value += btn.dataset.ins;
-      else if (btn.dataset.act === "back") input.value = input.value.slice(0, -1);
-      else if (btn.dataset.act === "clear") input.value = "";
-      input.focus();
-    };
-
-    document.getElementById("btn-show-sol").onclick = () => {
-      const box = document.getElementById("solution-box");
+    document.getElementById("btn-sol-disc").onclick = () => {
+      state.solMode = "disc";
       updateSolution();
-      box.classList.add("open");
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("solution-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    document.getElementById("btn-sol-points").onclick = () => {
+      state.solMode = "points";
+      updateSolution();
+      document.getElementById("solution-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    // Mobile controls collapse / expand toggle
+    const controlPanel = document.getElementById("control-panel");
+    const togglePanelBtn = document.getElementById("btn-toggle-panel");
+    const togglePanelText = document.getElementById("panel-toggle-text");
+    const togglePanelIcon = document.getElementById("panel-toggle-icon");
+    togglePanelBtn.onclick = () => {
+      const collapsed = controlPanel.classList.toggle("collapsed");
+      togglePanelBtn.setAttribute("aria-expanded", String(!collapsed));
+      togglePanelText.textContent = collapsed ? "פתח בקרות" : "כווץ בקרות";
+      togglePanelIcon.textContent = collapsed ? "▼" : "▲";
+      resize();
     };
 
     // Pan & Zoom (Mouse + Touch + Pinch)
@@ -902,13 +2205,8 @@
 
     let lastTouchDist = null;
     let lastTouchCenter = null;
-
-    function getTouchDist(t1, t2) {
-      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-    }
-    function getTouchCenter(t1, t2) {
-      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
-    }
+    function getTouchDist(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
+    function getTouchCenter(t1, t2) { return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 }; }
 
     canvas.addEventListener("touchstart", e => {
       e.preventDefault();
@@ -939,8 +2237,7 @@
         const dist = getTouchDist(e.touches[0], e.touches[1]);
         const center = getTouchCenter(e.touches[0], e.touches[1]);
         if (lastTouchDist !== null && lastTouchDist > 0) {
-          const factor = dist / lastTouchDist;
-          state.scale = Math.max(10, Math.min(80, state.scale * factor));
+          state.scale = Math.max(10, Math.min(80, state.scale * (dist / lastTouchDist)));
         }
         if (lastTouchCenter !== null) {
           state.offsetX += center.x - lastTouchCenter.x;
