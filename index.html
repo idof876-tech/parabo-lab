@@ -28,6 +28,10 @@
       --amber: #d97706;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -36,6 +40,13 @@
       display: flex;
       flex-direction: column;
       overscroll-behavior-y: none;
+    }
+    .panel,
+    .quad-grid > *,
+    .quad-controls-card,
+    #quad-output-area {
+      min-width: 0;
+      max-width: 100%;
     }
     header {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
@@ -95,6 +106,15 @@
     main.quadratic-mode .panel {
       max-height: none;
       overflow: visible;
+    }
+    main.quadratic-mode .panel-toggle-btn {
+      display: none !important;
+    }
+    main.quadratic-mode .panel.collapsed .panel-body {
+      display: block !important;
+    }
+    main.quadratic-mode .panel.collapsed {
+      padding: 16px;
     }
     .panel-toggle-btn {
       display: none;
@@ -700,6 +720,10 @@
       cursor: pointer;
       transition: all 0.15s;
       direction: ltr;
+      max-width: 100%;
+      white-space: normal;
+      word-break: break-word;
+      text-align: center;
     }
     .quad-ex-btn:hover {
       background: #eff6ff;
