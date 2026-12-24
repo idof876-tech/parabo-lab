@@ -138,7 +138,7 @@
       .panel.collapsed { padding: 10px 12px; }
       .panel.collapsed .panel-body { display: none; }
       .panel:not(.collapsed) .panel-toggle-btn { margin-bottom: 12px; }
-      .canvas-card { min-height: 380px; }
+      .canvas-card { min-height: 380px; height: 60vh; max-height: 520px; }
     }
     .panel {
       background: var(--card);
@@ -158,6 +158,8 @@
       display: flex;
       flex-direction: column;
       min-height: 480px;
+      height: calc(100vh - 105px);
+      max-height: calc(100vh - 105px);
       box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
     canvas {
@@ -1620,10 +1622,15 @@
        ========================================================================= */
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      canvas.width = rect.width * devicePixelRatio;
-      canvas.height = rect.height * devicePixelRatio;
-      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (w === 0 || h === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
     }
     window.addEventListener("resize", resize);
@@ -2494,7 +2501,7 @@
 
     document.getElementById("zoom-in").onclick = () => { state.scale = Math.min(80, state.scale * 1.2); draw(); };
     document.getElementById("zoom-out").onclick = () => { state.scale = Math.max(10, state.scale * 0.82); draw(); };
-    document.getElementById("reset-view").onclick = () => { state.scale = 28; state.offsetX = 0; state.offsetY = 0; draw(); };
+    document.getElementById("reset-view").onclick = () => { state.scale = 28; state.offsetX = 0; state.offsetY = 0; resize(); };
 
     /* =========================================================================
        Tab 4: Exact Integer / Rational Quadratic & Rational Equation Solver
